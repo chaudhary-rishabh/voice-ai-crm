@@ -1,4 +1,3 @@
-// Our side ("Daysaver"). Never references the pms schema: PMS ids are stored as plain integers.
 import { boolean, integer, jsonb, pgEnum, pgTable, serial, text, timestamp, uuid, index, date } from 'drizzle-orm/pg-core';
 
 export const users = pgTable('users', {

@@ -14,8 +14,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",
     "db:seed": "tsx src/db/seed.ts",
-    "agent:chat": "tsx src/modules/agent/cli.ts",
-    "evals": "tsx src/modules/evals/run.ts"
+    "agent:chat": "tsx src/modules/agent/agent.cli.ts",
+    "evals": "tsx src/modules/evals/evals.run.ts"
   },
   "devDependencies": {
     "@types/bcryptjs": "^3.0.0",

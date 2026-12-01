@@ -16,19 +16,16 @@ const EnvSchema = z.object({
   API_URL: z.string().default('http://localhost:4000'),
   COOKIE_CROSS_SITE: bool,
 
-  // Simulated PMS (served by this same API process under /pms-sim/v1)
   PMS_BASE_URL: z.string().default('http://localhost:4000/pms-sim/v1'),
   PMS_API_KEY: z.string().min(8).default('dev-pms-key-change-me'),
   PMS_FAULT_RATE: z.coerce.number().min(0).max(1).default(0.05),
   PMS_MAX_DELAY_MS: z.coerce.number().min(0).default(1500),
 
-  // LLM (any OpenAI-compatible endpoint)
   LLM_API_KEY: z.string().optional(),
   LLM_BASE_URL: z.string().optional(),
   LLM_MODEL: z.string().default('gpt-4.1-mini'),
   EVAL_CALLER_MODEL: z.string().optional(),
 
-  // Voice
   DEEPGRAM_API_KEY: z.string().optional(),
   CARTESIA_API_KEY: z.string().optional(),
   LIVEKIT_URL: z.string().optional(),
@@ -36,7 +33,6 @@ const EnvSchema = z.object({
   LIVEKIT_API_SECRET: z.string().optional(),
   LIVEKIT_AGENT_NAME: z.string().default('oakwood-agent'),
 
-  // Optional phone calling (env-gated)
   LIVEKIT_SIP_OUTBOUND_TRUNK_ID: z.string().optional(),
   TWILIO_PHONE_NUMBER: z.string().optional(),
 

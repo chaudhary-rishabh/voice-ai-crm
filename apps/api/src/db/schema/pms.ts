@@ -1,4 +1,3 @@
-// Tables of the SIMULATED external PMS (think AppFolio). Only modules/pms-sim may import this file.
 import { boolean, date, integer, jsonb, pgSchema, serial, text, timestamp } from 'drizzle-orm/pg-core';
 
 export const pms = pgSchema('pms');

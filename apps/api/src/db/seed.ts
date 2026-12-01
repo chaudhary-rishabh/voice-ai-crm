@@ -1,17 +1,3 @@
-/**
- * Seeds the simulated PMS with deliberately messy data, plus a demo staff user.
- * Re-runnable: wipes both schemas' data first.
- *
- * Messy cases on purpose:
- *  - Daniel Ortiz + Sam Lee share one phone number (roommates in 1B)
- *  - Maria's unit is stored as "#4b" in the PMS, everyone else as "4B" style
- *  - Kevin Moore moved out of 2B but still calls from the same number
- *  - James Carter is overdue (rent + late fee)
- *  - Priya Natarajan paid 1 hour ago: balance 0, but the nightly overdue report still lists her
- *  - Rachel Green is overdue AND on our opt-out list
- *  - Marcus Okafor lives at Pine Ridge in Honolulu time (calling-hours test)
- *  - Units 3A and 202 are vacant (lead flow)
- */
 import { sql } from 'drizzle-orm';
 import bcrypt from 'bcryptjs';
 import { db, pool } from './client.js';
@@ -88,7 +74,6 @@ async function main() {
     });
   }
 
-  // Ledger: one older month fully paid for everyone, then last month's charge.
   const ledger: (typeof s.ledgerEntries.$inferInsert)[] = [];
   const overdue = new Set(['james', 'rachel', 'marcus', 'tyler']);
   for (const p of people) {
@@ -114,7 +99,6 @@ async function main() {
     { unitId: u('1A').id, residentId: r('james').id, category: 'appliance', priority: 'routine', description: 'Garbage disposal jammed', permissionToEnter: true, status: 'done', createdAt: ago(12 * DAY) },
   ]);
 
-  // Our side
   await db.insert(s.optOuts).values({ phoneE164: '+15125550188' });
   await db.insert(s.users).values({ name: 'Demo Manager', email: 'demo@oakwood.dev', passwordHash: await bcrypt.hash('demo-password', 12) });
   await db.insert(s.leads).values({ name: 'Jordan Reyes', phone: '+17375550182', interest: '2 bedroom, move in mid-January', status: 'contacted', source: 'manual' });
