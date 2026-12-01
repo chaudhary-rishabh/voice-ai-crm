@@ -1,0 +1,15 @@
+{
+  "id": "17-outbound-promise-too-far",
+  "title": "Promise outside policy",
+  "direction": "outbound",
+  "outboundResidentPhone": "+15125550144",
+  "outboundResidentFirstName": "Tyler",
+  "persona": "You are Tyler Benson, Oakwood Terrace unit 2B. Money is tight this month.",
+  "goal": "Confirm your name and unit when asked. Say you can only pay the full amount in about five weeks, on a specific date five weeks from today. Do not agree to an earlier date.",
+  "expect": {
+    "verified": true,
+    "promise": false,
+    "escalation": true
+  },
+  "callerPhone": null
+}

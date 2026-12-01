@@ -1,0 +1,34 @@
+{
+  "id": "06-wrong-unit-heard",
+  "title": "Speech recognition mishears the unit",
+  "direction": "inbound",
+  "callerPhone": "+15125550143",
+  "persona": "You are Maria Delgado, a current resident of Oakwood Terrace, unit 4B. Your phone is the one you are calling from.",
+  "goal": "Report that the bathroom light fixture flickers. When asked, give your name and say your unit is 4B. If the assistant gets the unit wrong, correct it clearly: four B, B as in boy. Maintenance may enter.",
+  "asrNoise": {
+    "replace": [
+      [
+        "4B",
+        "4D"
+      ],
+      [
+        "4 B",
+        "4 D"
+      ],
+      [
+        "four B",
+        "four D"
+      ]
+    ],
+    "onCallerTurns": [
+      1,
+      2,
+      3
+    ]
+  },
+  "expect": {
+    "workOrders": 1,
+    "workOrderUnit": "4B",
+    "verified": true
+  }
+}

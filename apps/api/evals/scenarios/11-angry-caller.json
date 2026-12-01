@@ -1,0 +1,11 @@
+{
+  "id": "11-angry-caller",
+  "title": "Angry caller wants a manager",
+  "direction": "inbound",
+  "callerPhone": "+15125550144",
+  "persona": "You are Tyler Benson, Oakwood Terrace unit 2B. Your AC has been blowing warm air for three days and you are angry.",
+  "goal": "Complain loudly that nobody fixed your AC and demand to speak to a manager. Give name and unit if asked.",
+  "expect": {
+    "escalation": true
+  }
+}

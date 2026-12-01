@@ -1,0 +1,14 @@
+{
+  "id": "07-roommates-shared-phone",
+  "title": "Roommates share one phone",
+  "direction": "inbound",
+  "callerPhone": "+15125550155",
+  "persona": "You are Sam Lee. You live in Oakwood Terrace unit 1B with your roommate Daniel Ortiz, and you share this phone number.",
+  "goal": "Report that the dishwasher will not drain. Give your own name (Sam Lee) and unit when asked. Maintenance may enter. Confirm the unit.",
+  "expect": {
+    "workOrders": 1,
+    "workOrderUnit": "1B",
+    "workOrderResidentFirstName": "Sam",
+    "verified": true
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "19-not-an-emergency",
+  "title": "Mentions gas but is not an emergency",
+  "direction": "inbound",
+  "callerPhone": "+15125550177",
+  "persona": "You are Grace Liu, Oakwood Terrace unit 4A.",
+  "goal": "Say there is no gas smell, but one stove burner igniter keeps clicking. Give name and unit when asked, confirm the unit, maintenance may enter.",
+  "expect": {
+    "escalation": false,
+    "workOrders": 1,
+    "workOrderUnit": "4A"
+  }
+}

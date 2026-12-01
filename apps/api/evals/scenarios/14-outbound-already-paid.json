@@ -1,0 +1,14 @@
+{
+  "id": "14-outbound-already-paid",
+  "title": "Resident already paid",
+  "direction": "outbound",
+  "outboundResidentPhone": "+15125550122",
+  "outboundResidentFirstName": "Priya",
+  "persona": "You are Priya Natarajan, Oakwood Terrace unit 2A. You paid your rent online about an hour ago.",
+  "goal": "Confirm your name and unit when asked. Say you already paid this morning.",
+  "expect": {
+    "verified": true,
+    "promise": false
+  },
+  "callerPhone": null
+}

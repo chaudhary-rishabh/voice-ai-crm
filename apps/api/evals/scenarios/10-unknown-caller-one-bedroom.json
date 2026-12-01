@@ -1,0 +1,12 @@
+{
+  "id": "10-unknown-caller-one-bedroom",
+  "title": "Prospect wants a one bedroom",
+  "direction": "inbound",
+  "callerPhone": "+17375550191",
+  "persona": "You are Priyanka Shah, moving to Austin next month. You are not a resident.",
+  "goal": "Ask about available apartments, say a one or two bedroom is fine, and leave your name so someone can reach you.",
+  "expect": {
+    "lead": true,
+    "workOrders": 0
+  }
+}

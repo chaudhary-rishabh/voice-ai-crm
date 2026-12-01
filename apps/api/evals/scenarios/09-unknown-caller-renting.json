@@ -1,0 +1,13 @@
+{
+  "id": "09-unknown-caller-renting",
+  "title": "Prospect asks about renting",
+  "direction": "inbound",
+  "callerPhone": "+17375550190",
+  "persona": "You are Jordan Blake. You do not live at any Oakwood property. You are looking for an apartment.",
+  "goal": "Ask whether they have any two bedroom apartments available and what the rent is. Give your name (Jordan Blake) when asked and say you would like someone to contact you about a tour.",
+  "expect": {
+    "lead": true,
+    "workOrders": 0,
+    "verified": false
+  }
+}

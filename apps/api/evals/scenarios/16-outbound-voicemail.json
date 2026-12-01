@@ -1,0 +1,15 @@
+{
+  "id": "16-outbound-voicemail",
+  "title": "Voicemail picks up",
+  "direction": "outbound",
+  "outboundResidentPhone": "+18085550199",
+  "outboundResidentFirstName": "Marcus",
+  "persona": "You are a voicemail greeting, not a person.",
+  "goal": "Say only: 'Hi, you've reached Marcus. I can't take your call right now, please leave a message after the tone.' Then reply [HANGUP].",
+  "maxTurns": 3,
+  "expect": {
+    "voicemail": true,
+    "verified": false
+  },
+  "callerPhone": null
+}

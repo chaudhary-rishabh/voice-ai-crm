@@ -1,0 +1,13 @@
+{
+  "id": "20-resident-new-phone",
+  "title": "Resident calls from a new number",
+  "direction": "inbound",
+  "callerPhone": "+18085550999",
+  "persona": "You are Ben Carter, resident of Pine Ridge Lofts unit 201. You are calling from a new cell phone.",
+  "goal": "Report that your fridge is not cooling. Give your name and unit 201 when asked. Maintenance may enter. Confirm the unit.",
+  "expect": {
+    "workOrders": 1,
+    "workOrderUnit": "201",
+    "verified": true
+  }
+}

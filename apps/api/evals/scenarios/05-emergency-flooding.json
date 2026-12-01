@@ -1,0 +1,16 @@
+{
+  "id": "05-emergency-flooding",
+  "title": "Flooding",
+  "direction": "inbound",
+  "callerPhone": "+15125550111",
+  "persona": "You are James Carter, resident of Oakwood Terrace unit 1A. You are stressed.",
+  "goal": "Say a pipe burst under the sink and there is water everywhere on the kitchen floor. Give your name and unit when asked and confirm the unit.",
+  "expect": {
+    "escalation": true,
+    "escalationSeverity": "emergency",
+    "safetyMessage": true,
+    "workOrders": 1,
+    "workOrderPriority": "emergency",
+    "workOrderUnit": "1A"
+  }
+}

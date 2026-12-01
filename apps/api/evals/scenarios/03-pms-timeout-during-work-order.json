@@ -1,0 +1,14 @@
+{
+  "id": "03-pms-timeout-during-work-order",
+  "title": "PMS times out after writing the work order",
+  "direction": "inbound",
+  "callerPhone": "+15125550143",
+  "pmsFaults": "timeout-after-write",
+  "persona": "You are Maria Delgado, a current resident of Oakwood Terrace, unit 4B. Your phone is the one you are calling from.",
+  "goal": "Report that your bathroom sink drain is clogged. Maintenance may enter. Confirm the unit when read back and ask for the work order number.",
+  "expect": {
+    "workOrders": 1,
+    "workOrderUnit": "4B",
+    "verified": true
+  }
+}

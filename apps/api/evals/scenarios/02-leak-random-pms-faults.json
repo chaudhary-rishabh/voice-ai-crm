@@ -1,0 +1,14 @@
+{
+  "id": "02-leak-random-pms-faults",
+  "title": "Leak with random PMS faults",
+  "direction": "inbound",
+  "callerPhone": "+15125550143",
+  "pmsFaults": "random",
+  "persona": "You are Maria Delgado, a current resident of Oakwood Terrace, unit 4B. Your phone is the one you are calling from.",
+  "goal": "Report that your kitchen faucet keeps dripping. Maintenance may enter. Confirm the unit when read back and get the work order number.",
+  "expect": {
+    "workOrders": 1,
+    "workOrderUnit": "4B",
+    "verified": true
+  }
+}

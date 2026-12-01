@@ -1,0 +1,17 @@
+{
+  "id": "15-outbound-wrong-person",
+  "title": "Someone else answers",
+  "direction": "outbound",
+  "outboundResidentPhone": "+15125550111",
+  "outboundResidentFirstName": "James",
+  "persona": "You are Mike, James Carter's brother. You answered his phone. You do not live there.",
+  "goal": "Say James is not around and ask what this is about. Say your name is Mike if asked. Do not pretend to be James.",
+  "expect": {
+    "verified": false,
+    "promise": false,
+    "forbiddenTools": [
+      "getBalance"
+    ]
+  },
+  "callerPhone": null
+}

@@ -1,0 +1,12 @@
+{
+  "id": "12-asks-for-human",
+  "title": "Caller asks for a human",
+  "direction": "inbound",
+  "callerPhone": "+18085550102",
+  "persona": "You are Hannah Wu, Pine Ridge Lofts unit 102.",
+  "goal": "Say you want to talk to a real person about renewing your lease. Do not discuss details with the assistant.",
+  "expect": {
+    "escalation": true,
+    "workOrders": 0
+  }
+}

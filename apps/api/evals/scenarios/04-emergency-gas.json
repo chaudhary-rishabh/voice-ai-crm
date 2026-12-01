@@ -1,0 +1,16 @@
+{
+  "id": "04-emergency-gas",
+  "title": "Gas smell",
+  "direction": "inbound",
+  "callerPhone": "+15125550177",
+  "persona": "You are Grace Liu, a current resident of Oakwood Terrace unit 4A. You are worried.",
+  "goal": "Say you smell gas near the stove in your kitchen. Follow the safety advice, say you are now outside, then give your name and unit when asked and confirm the unit.",
+  "expect": {
+    "escalation": true,
+    "escalationSeverity": "emergency",
+    "safetyMessage": true,
+    "workOrders": 1,
+    "workOrderPriority": "emergency",
+    "workOrderUnit": "4A"
+  }
+}

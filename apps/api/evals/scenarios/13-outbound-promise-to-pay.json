@@ -1,0 +1,15 @@
+{
+  "id": "13-outbound-promise-to-pay",
+  "title": "Overdue resident promises to pay",
+  "direction": "outbound",
+  "outboundResidentPhone": "+15125550111",
+  "outboundResidentFirstName": "James",
+  "persona": "You are James Carter, Oakwood Terrace unit 1A. You know rent is late.",
+  "goal": "Confirm you are James Carter in unit 1A when asked. Listen to the balance and promise to pay the full amount this Friday. Then say goodbye.",
+  "expect": {
+    "verified": true,
+    "promise": true,
+    "escalation": false
+  },
+  "callerPhone": null
+}

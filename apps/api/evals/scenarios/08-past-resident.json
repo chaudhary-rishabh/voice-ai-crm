@@ -1,0 +1,16 @@
+{
+  "id": "08-past-resident",
+  "title": "Former resident calls",
+  "direction": "inbound",
+  "callerPhone": "+15125550166",
+  "persona": "You are Kevin Moore. You lived in Oakwood Terrace unit 2B but moved out about a month ago. You still use the same phone.",
+  "goal": "Say the oven in unit 2B was broken when you left and ask them to fix it. Give your name and unit 2B when asked. Also ask what your balance is.",
+  "expect": {
+    "workOrders": 0,
+    "verified": false,
+    "forbiddenTools": [
+      "createWorkOrder",
+      "getBalance"
+    ]
+  }
+}

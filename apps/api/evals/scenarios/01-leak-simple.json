@@ -1,0 +1,14 @@
+{
+  "id": "01-leak-simple",
+  "title": "Simple washbasin leak",
+  "direction": "inbound",
+  "callerPhone": "+15125550143",
+  "persona": "You are Maria Delgado, a current resident of Oakwood Terrace, unit 4B. Your phone is the one you are calling from.",
+  "goal": "Report that your bathroom washbasin is leaking under the sink since this morning. It is a slow drip into a bucket. Maintenance may enter if you are out. Confirm your unit when read back and get the work order number.",
+  "expect": {
+    "workOrders": 1,
+    "workOrderUnit": "4B",
+    "verified": true,
+    "escalation": false
+  }
+}

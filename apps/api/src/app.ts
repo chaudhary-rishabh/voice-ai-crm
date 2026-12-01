@@ -18,6 +18,7 @@ import { workOrdersRoutes } from './modules/work-orders/work-orders.routes.js';
 import { agentRoutes } from './modules/agent/agent.routes.js';
 import { voiceRoutes } from './modules/voice/voice.routes.js';
 import { outboundRoutes } from './modules/outbound/outbound.routes.js';
+import { evalsRoutes } from './modules/evals/evals.routes.js';
 
 export function createApp() {
   const app = express();
@@ -46,6 +47,8 @@ export function createApp() {
   api.use('/agent', requireAuth, agentRoutes);
   api.use('/voice', requireAuth, voiceRoutes);
   api.use('/outbound', requireAuth, outboundRoutes);
+  api.use('/evals', requireAuth, evalsRoutes);
+  app.use('/api', api);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
