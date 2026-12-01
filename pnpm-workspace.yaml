@@ -1,0 +1,7 @@
+packages:
+  - "apps/*"
+onlyBuiltDependencies:
+  - esbuild
+  - "@livekit/rtc-node"
+  - sharp
+  - unrs-resolver

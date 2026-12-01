@@ -1,0 +1,13 @@
+{
+  "name": "voice-ai-crm",
+  "private": true,
+  "packageManager": "pnpm@10.12.1",
+  "scripts": {
+    "dev:api": "pnpm --filter api dev",
+    "dev:worker": "pnpm --filter api dev:worker",
+    "dev:web": "pnpm --filter web dev",
+    "build": "pnpm -r build",
+    "test": "pnpm --filter api test",
+    "typecheck": "pnpm -r typecheck"
+  }
+}
