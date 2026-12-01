@@ -7,3 +7,4 @@ dist
 .DS_Store
 coverage
 apps/web/next-env.d.ts
+*.tsbuildinfo
