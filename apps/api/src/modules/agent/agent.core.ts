@@ -42,6 +42,7 @@ export class AgentCore {
   async openingLine() {
     if (this.state.direction === 'inbound') return INBOUND_GREETING;
     const target = this.state.targetResidentId ? await createPmsClient(this.state.pms).getResident(this.state.targetResidentId) : null;
+    if (target) await callsRepo.update(this.callId, { toNumber: target.phoneE164 });
     return outboundGreeting(target?.firstName ?? 'the resident');
   }
 
@@ -92,7 +93,7 @@ export class AgentCore {
                 ? 'resolved'
                 : 'no_action';
     const parts = [
-      s.residentName ? `${s.residentName}, unit ${s.residentUnit}.` : s.direction === 'inbound' ? 'Caller not verified.' : 'Resident not verified.',
+      s.residentName ? `${s.residentName}, unit ${s.residentUnit}.` : s.leadId ? 'New prospect.' : s.direction === 'inbound' ? 'Caller not verified.' : 'Resident not verified.',
       s.emergency ? `Emergency (${s.emergencyReason}) escalated to on-call.` : '',
       s.workOrderId ? `Work order #${s.workOrderId} created.` : s.workOrderPending ? 'Work order creation pending (PMS unavailable).' : '',
       s.promiseRecorded ? 'Promise to pay recorded.' : '',

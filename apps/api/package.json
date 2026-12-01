@@ -14,8 +14,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",
     "db:seed": "tsx src/db/seed.ts",
-    "agent:chat": "tsx src/modules/agent/agent.cli.ts",
-    "evals": "tsx src/modules/evals/evals.run.ts"
+    "agent:chat": "LOG_LEVEL=warn tsx src/modules/agent/agent.cli.ts",
+    "evals": "LOG_LEVEL=warn tsx src/modules/evals/evals.run.ts"
   },
   "devDependencies": {
     "@types/bcryptjs": "^3.0.0",
@@ -35,7 +35,6 @@
     "@livekit/agents": "^1.11.0",
     "@livekit/agents-plugin-cartesia": "^1.11.0",
     "@livekit/agents-plugin-deepgram": "^1.11.0",
-    "@livekit/agents-plugin-livekit": "^1.11.0",
     "@livekit/agents-plugin-openai": "^1.11.0",
     "@livekit/agents-plugin-silero": "^1.11.0",
     "bcryptjs": "^3.0.3",

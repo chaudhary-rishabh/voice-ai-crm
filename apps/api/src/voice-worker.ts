@@ -1,8 +1,7 @@
 import { fileURLToPath } from 'node:url';
-import { type JobContext, type JobProcess, ServerOptions, cli, defineAgent, llm, voice } from '@livekit/agents';
+import { type JobContext, type JobProcess, ServerOptions, cli, defineAgent, inference, llm, voice } from '@livekit/agents';
 import * as cartesia from '@livekit/agents-plugin-cartesia';
 import * as deepgram from '@livekit/agents-plugin-deepgram';
-import * as livekit from '@livekit/agents-plugin-livekit';
 import * as openai from '@livekit/agents-plugin-openai';
 import * as silero from '@livekit/agents-plugin-silero';
 import { env } from './config/env.js';
@@ -88,7 +87,7 @@ export default defineAgent({
       stt: new deepgram.STT({ model: 'nova-3', language: 'en-US', apiKey: env.DEEPGRAM_API_KEY }),
       llm: new openai.LLM({ model: env.LLM_MODEL, apiKey: env.LLM_API_KEY, baseURL: env.LLM_BASE_URL || undefined, temperature: 0.3 }),
       tts: env.CARTESIA_API_KEY ? new cartesia.TTS({ apiKey: env.CARTESIA_API_KEY }) : new deepgram.TTS({ model: 'aura-2-thalia-en', apiKey: env.DEEPGRAM_API_KEY }),
-      turnHandling: { turnDetection: new livekit.turnDetector.MultilingualModel(), interruption: { enabled: true } },
+      turnHandling: { turnDetection: new inference.TurnDetector({ version: 'v1-mini' }), interruption: { enabled: true } },
       maxToolSteps: 5,
     });
 
