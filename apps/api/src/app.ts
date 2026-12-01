@@ -16,6 +16,8 @@ import { pmsSimRoutes } from './modules/pms-sim/pms-sim.routes.js';
 import { residentsRoutes } from './modules/residents/residents.routes.js';
 import { workOrdersRoutes } from './modules/work-orders/work-orders.routes.js';
 import { agentRoutes } from './modules/agent/agent.routes.js';
+import { voiceRoutes } from './modules/voice/voice.routes.js';
+import { outboundRoutes } from './modules/outbound/outbound.routes.js';
 
 export function createApp() {
   const app = express();
@@ -42,6 +44,8 @@ export function createApp() {
   api.use('/work-orders', requireAuth, workOrdersRoutes);
   api.use('/leads', requireAuth, leadsRoutes);
   api.use('/agent', requireAuth, agentRoutes);
+  api.use('/voice', requireAuth, voiceRoutes);
+  api.use('/outbound', requireAuth, outboundRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
