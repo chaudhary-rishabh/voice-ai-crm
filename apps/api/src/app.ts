@@ -9,10 +9,13 @@ import { httpLogger } from './middleware/logger.js';
 import { apiLimiter } from './middleware/rateLimit.js';
 import { requestId } from './middleware/requestId.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
+import { callsRoutes } from './modules/calls/calls.routes.js';
+import { dashboardRoutes } from './modules/dashboard/dashboard.routes.js';
 import { leadsRoutes } from './modules/leads/leads.routes.js';
 import { pmsSimRoutes } from './modules/pms-sim/pms-sim.routes.js';
 import { residentsRoutes } from './modules/residents/residents.routes.js';
 import { workOrdersRoutes } from './modules/work-orders/work-orders.routes.js';
+import { agentRoutes } from './modules/agent/agent.routes.js';
 
 export function createApp() {
   const app = express();
@@ -33,9 +36,12 @@ export function createApp() {
   const api = Router();
   api.use(apiLimiter);
   api.use('/auth', authRoutes);
+  api.use('/dashboard', requireAuth, dashboardRoutes);
+  api.use('/calls', requireAuth, callsRoutes);
   api.use('/residents', requireAuth, residentsRoutes);
   api.use('/work-orders', requireAuth, workOrdersRoutes);
   api.use('/leads', requireAuth, leadsRoutes);
+  api.use('/agent', requireAuth, agentRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
