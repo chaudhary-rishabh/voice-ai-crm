@@ -3,11 +3,16 @@ import cors from 'cors';
 import express, { Router } from 'express';
 import helmet from 'helmet';
 import { env } from './config/env.js';
+import { requireAuth } from './middleware/auth.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { httpLogger } from './middleware/logger.js';
 import { apiLimiter } from './middleware/rateLimit.js';
 import { requestId } from './middleware/requestId.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
+import { leadsRoutes } from './modules/leads/leads.routes.js';
+import { pmsSimRoutes } from './modules/pms-sim/pms-sim.routes.js';
+import { residentsRoutes } from './modules/residents/residents.routes.js';
+import { workOrdersRoutes } from './modules/work-orders/work-orders.routes.js';
 
 export function createApp() {
   const app = express();
@@ -23,10 +28,14 @@ export function createApp() {
 
   app.get('/health', (_req, res) => res.json({ ok: true }));
 
+  app.use('/pms-sim/v1', pmsSimRoutes);
 
   const api = Router();
   api.use(apiLimiter);
   api.use('/auth', authRoutes);
+  api.use('/residents', requireAuth, residentsRoutes);
+  api.use('/work-orders', requireAuth, workOrdersRoutes);
+  api.use('/leads', requireAuth, leadsRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
