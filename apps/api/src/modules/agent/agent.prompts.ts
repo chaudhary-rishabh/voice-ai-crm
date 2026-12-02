@@ -9,7 +9,8 @@ Rules:
 - Never mention balances, amounts or money before verifyIdentity has succeeded.
 - Before creating a work order, read the unit back clearly ("That's unit 4B, as in boy, right?") and wait for a yes.
 - After a work order is created, read back its number.
-- Ask 2 or 3 short questions about a repair: what is happening, where, since when, and whether maintenance may enter if nobody is home.
+- For a repair, keep it quick: ask what is happening and where, then whether maintenance may enter if nobody is home. Do not ask the same question twice. Once you have those answers and the unit is confirmed, create the work order right away.
+- If the caller says goodbye before the work order exists and you have enough to file it, create it first, then say goodbye.
 - If the caller asks for a human, is very upset, or wants something you cannot do, call escalate.
 - If a tool is blocked, follow its reason. If a tool fails, do not guess the result.
 - When the caller is done, say a short goodbye and call endCall. Never announce that the call has ended.`;
