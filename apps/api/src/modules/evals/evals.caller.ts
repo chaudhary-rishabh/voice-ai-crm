@@ -7,6 +7,7 @@ export const HANGUP = '[HANGUP]';
 
 export async function nextCallerLine(s: Scenario, transcript: TranscriptLine[]): Promise<string> {
   const system = `You are role-playing a person on a phone call with a property management company's automated assistant.
+Today is ${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}.
 Persona: ${s.persona}
 Your goal: ${s.goal}
 Speak like a real person on the phone: one or two short sentences, casual, no stage directions.

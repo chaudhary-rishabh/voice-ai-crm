@@ -81,8 +81,10 @@ export class TextConversation {
         tools.push({ name: call.function.name, status: result.status });
         this.history.push({ role: 'tool', tool_call_id: call.id, content: JSON.stringify({ status: result.status, ...result.data }) });
       }
+      if (this.core.state.ended) break;
     }
     if (pre.say) this.history.splice(userIndex + 1, 0, { role: 'assistant', content: pre.say });
+    if (this.core.state.ended && !text && !spoken.length && !pre.say) text = 'Thanks for calling. Goodbye.';
     const full = [pre.say, ...spoken, text].filter(Boolean).join(' ');
     const latencyMs = Date.now() - started;
     await this.core.onAgentTurn(full, latencyMs);
