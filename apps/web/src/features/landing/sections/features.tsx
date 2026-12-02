@@ -1,3 +1,5 @@
+import { Photo } from '../media';
+
 export function Features() {
   return (
     <section className="sec spot-zone" id="features" aria-labelledby="feat-h" style={{ paddingTop: 0 }}>
@@ -55,6 +57,9 @@ export function Features() {
           </article>
           <article className="tile tile-b tilt" data-play="">
             <span className="sheen" aria-hidden="true" />
+            <div className="tile-media">
+              <Photo id="photo-1676210133055-eab6ef033ce3" alt="Technician repairing the pipes under a kitchen sink" sizes="(max-width: 720px) 100vw, (max-width: 1080px) 50vw, 30vw" />
+            </div>
             <div className="tile-h">
               <div>
                 <h3>Work orders</h3>
@@ -84,6 +89,9 @@ export function Features() {
           </article>
           <article className="tile tile-c tilt" data-play="">
             <span className="sheen" aria-hidden="true" />
+            <div className="tile-media">
+              <Photo id="photo-1741156386380-0236c72eb6f9" alt="New resident holding house keys at the front door" sizes="(max-width: 720px) 100vw, (max-width: 1080px) 50vw, 30vw" />
+            </div>
             <div className="tile-h">
               <div>
                 <h3>Leasing pipeline</h3>
@@ -124,6 +132,9 @@ export function Features() {
           </article>
           <article className="tile tile-d tilt" data-play="">
             <span className="sheen" aria-hidden="true" />
+            <div className="tile-media">
+              <Photo id="photo-1781249144368-e8e1c457482a" alt="Bright apartment living room with a sofa and kitchen bar" sizes="(max-width: 720px) 100vw, (max-width: 1080px) 50vw, 30vw" />
+            </div>
             <div className="tile-h">
               <div>
                 <h3>Lease renewals</h3>
@@ -150,6 +161,9 @@ export function Features() {
           </article>
           <article className="tile tile-e tilt" data-play="">
             <span className="sheen" aria-hidden="true" />
+            <div className="tile-media">
+              <Photo id="photo-1768913573621-c411ebe8db9d" alt="Apartment towers with swimming pools at dusk" sizes="(max-width: 720px) 100vw, (max-width: 1080px) 50vw, 30vw" />
+            </div>
             <div className="tile-h">
               <div>
                 <h3>Owner statements</h3>
