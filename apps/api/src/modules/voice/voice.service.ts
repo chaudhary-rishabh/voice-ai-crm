@@ -2,6 +2,15 @@ import crypto from 'node:crypto';
 import { AccessToken, AgentDispatchClient, RoomServiceClient, SipClient } from 'livekit-server-sdk';
 import { env, phoneConfigured, voiceConfigured } from '../../config/env.js';
 import { AppError } from '../../lib/errors.js';
+import { logger } from '../../lib/logger.js';
+
+const EARLY_FAILURE_MS = 5000;
+
+function sipReason(err: unknown) {
+  const meta = (err as { metadata?: Record<string, string> }).metadata;
+  if (meta?.sip_status) return `${meta.sip_status_code} ${meta.sip_status}`;
+  return err instanceof Error ? err.message : 'unknown error';
+}
 
 export type CallMetadata = {
   direction: 'inbound' | 'outbound';
@@ -51,13 +60,23 @@ export async function dialOutbound(input: { residentId: number; phone: string; p
     phone: input.phone,
   });
   const sip = new SipClient(host, env.LIVEKIT_API_KEY, env.LIVEKIT_API_SECRET);
-  await sip.createSipParticipant(env.LIVEKIT_SIP_OUTBOUND_TRUNK_ID!, input.phone, roomName, {
+  const dialing = sip.createSipParticipant(env.LIVEKIT_SIP_OUTBOUND_TRUNK_ID!, input.phone, roomName, {
     participantIdentity: `phone-${input.residentId}-${Date.now()}`,
     participantName: 'Resident',
     fromNumber: env.PHONE_NUMBER,
     ringingTimeout: 30,
     maxCallDuration: 900,
     krispEnabled: true,
+    waitUntilAnswered: true,
   });
+  const outcome = await Promise.race([
+    dialing.then(
+      () => null,
+      (err: unknown) => err,
+    ),
+    new Promise<'ringing'>((resolve) => setTimeout(() => resolve('ringing'), EARLY_FAILURE_MS)),
+  ]);
+  if (outcome === 'ringing') dialing.catch((err: unknown) => logger.info({ roomName, reason: sipReason(err) }, 'Outbound call ended before answer'));
+  else if (outcome) throw new AppError(502, 'CALL_FAILED', `The call didn't go through: ${sipReason(outcome)}.`);
   return roomName;
 }
