@@ -25,6 +25,7 @@ export type SessionState = {
   residentUnit: string | null;
   unitId: number | null;
   identityVerified: boolean;
+  phoneOnFile: boolean;
   verificationAttempts: number;
   emergency: boolean;
   emergencyReason: string | null;
@@ -61,6 +62,7 @@ export function createSessionState(init: {
     residentUnit: null,
     unitId: null,
     identityVerified: false,
+    phoneOnFile: false,
     verificationAttempts: 0,
     emergency: false,
     emergencyReason: null,

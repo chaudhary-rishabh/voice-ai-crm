@@ -7,6 +7,7 @@ import * as silero from '@livekit/agents-plugin-silero';
 import { env } from './config/env.js';
 import { logger } from './lib/logger.js';
 import { AgentCore } from './modules/agent/agent.core.js';
+import { llmClient } from './modules/agent/agent.llm.js';
 import { TOOLS } from './modules/agent/agent.tools.js';
 import { outboundRepo } from './modules/outbound/outbound.repo.js';
 import type { CallMetadata } from './modules/voice/voice.service.js';
@@ -85,7 +86,7 @@ export default defineAgent({
     const session = new voice.AgentSession({
       vad: ctx.proc.userData.vad as silero.VAD,
       stt: new deepgram.STT({ model: 'nova-3', language: 'en-US', apiKey: env.DEEPGRAM_API_KEY }),
-      llm: new openai.LLM({ model: env.LLM_MODEL, apiKey: env.LLM_API_KEY, baseURL: env.LLM_BASE_URL || undefined, temperature: 0.3 }),
+      llm: new openai.LLM({ model: env.LLM_MODEL, client: llmClient(), temperature: 0.3 }),
       tts: env.CARTESIA_API_KEY ? new cartesia.TTS({ apiKey: env.CARTESIA_API_KEY }) : new deepgram.TTS({ model: 'aura-2-thalia-en', apiKey: env.DEEPGRAM_API_KEY }),
       turnHandling: { turnDetection: new inference.TurnDetector({ version: 'v1-mini' }), interruption: { enabled: true } },
       maxToolSteps: 5,

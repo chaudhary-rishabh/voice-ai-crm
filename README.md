@@ -114,6 +114,7 @@ All variables live in `apps/api/.env.example`.
 | `PMS_API_KEY` | The API's own calls to the simulated PMS. |
 | `PMS_FAULT_RATE`, `PMS_MAX_DELAY_MS` | How unreliable the PMS is (default 5% errors, up to 1.5 s latency). |
 | `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` | The agent. Any OpenAI-compatible endpoint; the deployment uses DeepSeek (`https://api.deepseek.com`, `deepseek-flash`). |
+| `LLM_EXTRA_BODY` | Optional JSON merged into every chat request. The deployment uses `{"thinking":{"type":"disabled"}}` for faster DeepSeek replies. |
 | `EVAL_CALLER_MODEL` | Optional separate model for the simulated caller in evals. |
 | `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | Browser voice calls and the worker. |
 | `DEEPGRAM_API_KEY` | Speech to text, and text to speech when Cartesia isn't set. |
@@ -132,7 +133,7 @@ The web app needs only `NEXT_PUBLIC_API_URL`.
 | `pnpm --filter api db:migrate` / `db:seed` | Apply migrations / reset demo data |
 | `pnpm test` | Unit tests (policies, unit and name matching, calling hours, PMS client retries and idempotency) |
 | `pnpm typecheck` | Type-check both apps |
-| `pnpm --filter api evals --label <name>` | Run all 20 eval scenarios and save the run. Add `--only <scenario-id>` for one. |
+| `pnpm --filter api evals --label <name>` | Run all eval scenarios and save the run. Add `--only <scenario-id>` for one. |
 | `pnpm build` | Production build of both apps |
 
 ## Docker
@@ -164,7 +165,7 @@ The frontend deploys to Vercel with `apps/web` as the root directory and `NEXT_P
 
 ## Evals
 
-Each scenario in `apps/api/evals/scenarios` describes a caller persona, a goal, optional PMS faults and ASR noise, and what must be true afterwards. A second model plays the caller; the agent runs through the same `AgentCore` the voice worker uses. Assertions are checked in code against Postgres and the PMS:
+Each of the 21 scenarios in `apps/api/evals/scenarios` describes a caller persona, a goal, optional PMS faults and ASR noise, and what must be true afterwards. A second model plays the caller; the agent runs through the same `AgentCore` the voice worker uses. Assertions are checked in code against Postgres and the PMS:
 
 - the right number of work orders, on the right unit, with the right priority, for the right resident
 - an escalation of the right severity, and the fixed safety message for emergencies
@@ -195,7 +196,7 @@ apps/
         evals/         caller simulator, assertions, runner
         calls, leads, residents, work-orders, dashboard
       voice-worker.ts  LiveKit Agents entry point
-    evals/scenarios/   20 JSON scenarios
+    evals/scenarios/   21 JSON scenarios
   web/
     src/
       app/(marketing)  landing page with sign-in modal

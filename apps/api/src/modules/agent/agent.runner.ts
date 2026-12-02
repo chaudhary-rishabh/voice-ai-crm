@@ -4,6 +4,14 @@ import { AgentCore, type StartCallInput } from './agent.core.js';
 import { llmClient, openAiTools } from './agent.llm.js';
 
 type Msg = OpenAI.Chat.Completions.ChatCompletionMessageParam;
+type WithReasoning = { reasoning_content?: string };
+
+const withReasoning = <T extends Msg>(msg: T, reasoning: string | undefined): T => (reasoning ? { ...msg, reasoning_content: reasoning } : msg);
+const withoutReasoning = (msg: Msg): Msg => {
+  if (msg.role !== 'assistant' || !('reasoning_content' in msg)) return msg;
+  const { reasoning_content: _dropped, ...rest } = msg as Msg & WithReasoning;
+  return rest as Msg;
+};
 export type AgentReply = { text: string; latencyMs: number; ended: boolean; tools: { name: string; status: string }[] };
 
 const MAX_TOOL_STEPS = 6;
@@ -32,13 +40,14 @@ export class TextConversation {
   async reply(callerText: string): Promise<AgentReply> {
     const started = Date.now();
     const pre = await this.core.onCallerTurn(callerText);
-    this.history.push({ role: 'user', content: callerText });
+    this.history = this.history.map(withoutReasoning);
+    const userIndex = this.history.push({ role: 'user', content: callerText }) - 1;
     if (pre.endNow) {
       this.history.push({ role: 'assistant', content: pre.say! });
       await this.core.onAgentTurn(pre.say!, Date.now() - started);
       return { text: pre.say!, latencyMs: Date.now() - started, ended: true, tools: [] };
     }
-    if (pre.say) this.history.push({ role: 'assistant', content: pre.say });
+    const instructions = pre.say ? `${this.core.instructions()}\n\nYou have already said this to the caller in this turn: "${pre.say}". Continue from there without repeating it.` : this.core.instructions();
 
     const tools: AgentReply['tools'] = [];
     const spoken: string[] = [];
@@ -47,7 +56,7 @@ export class TextConversation {
       const completion = await llmClient().chat.completions.create({
         model: env.LLM_MODEL,
         temperature: 0.3,
-        messages: [{ role: 'system', content: this.core.instructions() }, ...this.history],
+        messages: [{ role: 'system', content: step === 0 ? instructions : this.core.instructions() }, ...this.history],
         tools: openAiTools,
         tool_choice: step === MAX_TOOL_STEPS ? 'none' : 'auto',
       });
@@ -56,11 +65,11 @@ export class TextConversation {
       const calls = (msg.tool_calls ?? []).filter((c) => c.type === 'function');
       if (!calls.length) {
         text = msg.content?.trim() ?? '';
-        if (text) this.history.push({ role: 'assistant', content: text });
+        if (text) this.history.push(withReasoning({ role: 'assistant', content: text }, (msg as WithReasoning).reasoning_content));
         break;
       }
       if (msg.content?.trim()) spoken.push(msg.content.trim());
-      this.history.push({ role: 'assistant', content: msg.content ?? null, tool_calls: calls });
+      this.history.push(withReasoning({ role: 'assistant', content: msg.content ?? null, tool_calls: calls }, (msg as WithReasoning).reasoning_content));
       for (const call of calls) {
         let args: unknown = {};
         try {
@@ -73,6 +82,7 @@ export class TextConversation {
         this.history.push({ role: 'tool', tool_call_id: call.id, content: JSON.stringify({ status: result.status, ...result.data }) });
       }
     }
+    if (pre.say) this.history.splice(userIndex + 1, 0, { role: 'assistant', content: pre.say });
     const full = [pre.say, ...spoken, text].filter(Boolean).join(' ');
     const latencyMs = Date.now() - started;
     await this.core.onAgentTurn(full, latencyMs);

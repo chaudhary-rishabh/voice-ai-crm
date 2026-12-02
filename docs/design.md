@@ -10,6 +10,7 @@ The LLM is good at understanding a messy caller and phrasing a reply. It is not 
 | --- | --- | --- |
 | Emergency detection | `detectEmergency`, run on every caller turn before the model sees it | A gas leak must get the safety message even if the model is mid-thought about a dishwasher. The message is fixed text, and the escalation is written before the model replies. |
 | Identity before privacy | `verifyIdentity` tool plus guards in `getBalance`, `createWorkOrder`, `recordPromiseToPay` | The model can call any tool, but the tool refuses until the session state says the caller was verified. |
+| Money only on the number on file | `getBalance` and `recordPromiseToPay` | Name and unit are easy to know. A caller from an unknown number can report a repair, but balances and promises need the phone on file, or an outbound call to it. |
 | Unit read-back | `createWorkOrder` requires `unitReadBackConfirmed` | "Four b" heard as "four d" is the classic failure. The agent must read the unit back and get a yes. |
 | Work order priority | `classifyPriority` | The model's opinion of urgency is ignored. Emergencies come from the detector, and urgent keywords from a list. |
 | Outbound eligibility | `outboundEligibility` | Opt-outs, attempts, live balance and calling hours are rules, not judgment. |

@@ -21,6 +21,7 @@ type ToolDef<S extends z.ZodObject> = {
 const ok = (data: Record<string, unknown>): ToolResult => ({ status: 'ok', data });
 const blocked = (reason: string): ToolResult => ({ status: 'blocked', data: { blocked: true, reason } });
 const failed = (reason: string, extra: Record<string, unknown> = {}): ToolResult => ({ status: 'error', data: { error: reason, ...extra } });
+const NOT_ON_FILE = 'This call is not from the phone number on file for this resident. Do not share any balance or payment details. Offer to have the office call back on the number on file.';
 const pms = (state: SessionState) => createPmsClient(state.pms);
 const money = (cents: number) => `$${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const spokenUnit = (unit: string) => unit.replace(/([A-Z])$/, (l) => ` ${l}`).trim();
@@ -81,12 +82,20 @@ const verifyIdentity = defineTool({
     }
     const detail = await pms(state).getResident(match.id);
     state.identityVerified = true;
+    state.phoneOnFile = state.direction === 'outbound' || state.candidateResidents.some((c) => c.id === match.id);
     state.residentId = match.id;
     state.residentName = `${match.firstName} ${match.lastName}`;
     state.residentUnit = match.unitNumber;
     state.unitId = detail.unitId;
     await callsRepo.update(state.callId, { residentPmsId: match.id });
-    return ok({ verified: true, firstName: match.firstName, unitOnFile: spokenUnit(match.unitNumber), property: detail.propertyName });
+    return ok({
+      verified: true,
+      firstName: match.firstName,
+      unitOnFile: spokenUnit(match.unitNumber),
+      property: detail.propertyName,
+      phoneOnFile: state.phoneOnFile,
+      ...(state.phoneOnFile ? {} : { note: 'This number is not on file for this resident. Repairs are fine. Do not share balances or take payment promises.' }),
+    });
   },
 });
 
@@ -130,6 +139,7 @@ const getBalance = defineTool({
   parameters: z.object({}),
   async execute(state) {
     if (!state.identityVerified || !state.residentId) return blocked('Identity is not verified. Never discuss money before verifyIdentity succeeds.');
+    if (!state.phoneOnFile) return blocked(NOT_ON_FILE);
     const b = await pms(state).getBalance(state.residentId);
     state.balanceCents = b.balanceCents;
     return ok({ balanceCents: b.balanceCents, balance: money(b.balanceCents), lastPaymentAt: b.lastPaymentAt });
@@ -142,6 +152,7 @@ const recordPromiseToPay = defineTool({
   parameters: z.object({ amountCents: z.number().int(), date: z.string() }),
   async execute(state, args) {
     if (!state.identityVerified || !state.residentId) return blocked('Identity is not verified.');
+    if (!state.phoneOnFile) return blocked(NOT_ON_FILE);
     const balance = (await pms(state).getBalance(state.residentId)).balanceCents;
     state.balanceCents = balance;
     const check = validatePromise({ amountCents: args.amountCents, date: args.date, balanceCents: balance });

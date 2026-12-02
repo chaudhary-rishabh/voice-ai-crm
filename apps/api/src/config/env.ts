@@ -24,6 +24,18 @@ const EnvSchema = z.object({
   LLM_API_KEY: z.string().optional(),
   LLM_BASE_URL: z.string().optional(),
   LLM_MODEL: z.string().default('deepseek-flash'),
+  LLM_EXTRA_BODY: z
+    .string()
+    .optional()
+    .refine((v) => {
+      if (!v) return true;
+      try {
+        const parsed: unknown = JSON.parse(v);
+        return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed);
+      } catch {
+        return false;
+      }
+    }, 'LLM_EXTRA_BODY must be a JSON object'),
   EVAL_CALLER_MODEL: z.string().optional(),
 
   DEEPGRAM_API_KEY: z.string().optional(),
