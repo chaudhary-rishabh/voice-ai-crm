@@ -1,15 +1,17 @@
-import { LoopVideo } from '../media';
-
 export function Night() {
   return (
     <section className="sec night-sec" aria-labelledby="night-h">
       <div className="wrap">
         <div className="night">
-          <LoopVideo
-            src="https://videos.pexels.com/video-files/9431584/9431584-hd_1280_720_25fps.mp4"
-            poster="https://images.pexels.com/videos/9431584/apartment-buildings-asia-buildings-city-9431584.jpeg?auto=compress&cs=tinysrgb&w=1280"
-            label="video of apartment windows lit up at night"
-          />
+          <figure className="night-art">
+            <img
+              src="https://static.vecteezy.com/system/resources/thumbnails/065/735/255/large/urban-night-scene-with-glowing-window-in-high-rise-building-against-dark-sky-photo.jpeg"
+              alt="One window glowing in a dark high-rise at night"
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+            />
+          </figure>
           <div className="night-copy">
             <p className="night-time mono">2:47 AM</p>
             <h2 id="night-h" className="night-h">The office is dark. The phones aren’t.</h2>
