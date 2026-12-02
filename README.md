@@ -174,7 +174,17 @@ Each of the 21 scenarios in `apps/api/evals/scenarios` describes a caller person
 
 Results, transcripts and p50/p95 agent turn latency are stored in `eval_runs` and `eval_results` and shown on the Evals page.
 
-**Results.** No run is checked in. The numbers depend on the model and keys you use, and this repository doesn't publish figures that weren't produced by a real run. Run `pnpm --filter api evals --label baseline` with your `LLM_API_KEY` and the page fills in. The harness itself, the assertions, and the PMS fault paths are covered by the unit tests and were exercised end to end against a scripted model during development.
+**Results.** Measured on the live deployment with DeepSeek `deepseek-flash` (thinking off) as both agent and simulated caller, against the real PMS simulator with its normal fault rate. Every run is stored and visible on the Evals page.
+
+| Run | Passed | p50 turn | p95 turn | What changed before it |
+| --- | --- | --- | --- | --- |
+| `deepseek-flash-baseline` | 19/21 | 1717 ms | 3310 ms | First run |
+| `deepseek-flash-v2` | 20/21 | 1720 ms | 2788 ms | Burst pipes and "water all over the floor" count as flooding; money check no longer flags refusals |
+| `deepseek-flash-v3` | 20/21 | 1633 ms | 2907 ms | Agent uses caller ID for leads instead of asking for a number |
+| `deepseek-flash-v4` | 20/21 | 1671 ms | 3136 ms | Prospects may hear public rent prices |
+| `deepseek-flash-v5` | 21/21 | 1647 ms | 2824 ms | Agent stops talking after hanging up; simulated caller knows today's date |
+
+Two of the fixes were real agent bugs found by the suite (missed flooding, asking for a number it already had). The rest were harness problems, fixed in the open. Results vary between runs because both sides are models, so treat a single 21/21 as a good run, not a guarantee. Latency is full text-turn time including tool calls and PMS latency, not voice latency.
 
 ## Project layout
 
