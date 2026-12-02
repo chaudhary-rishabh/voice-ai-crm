@@ -184,6 +184,7 @@ Results, transcripts and p50/p95 agent turn latency are stored in `eval_runs` an
 | `deepseek-flash-v3` | 20/21 | 1633 ms | 2907 ms | Agent uses caller ID for leads instead of asking for a number |
 | `deepseek-flash-v4` | 20/21 | 1671 ms | 3136 ms | Prospects may hear public rent prices |
 | `deepseek-flash-v5` | 21/21 | 1647 ms | 2824 ms | Agent stops talking after hanging up; simulated caller knows today's date |
+| `deepseek-flash-v6` | 21/21 | 1720 ms | 2789 ms | Shorter repair flow: fewer questions, work order filed before goodbye |
 
 Two of the fixes were real agent bugs found by the suite (missed flooding, asking for a number it already had). The rest were harness problems, fixed in the open. Results vary between runs because both sides are models, so treat a single 21/21 as a good run, not a guarantee. Latency is full text-turn time including tool calls and PMS latency, not voice latency.
 

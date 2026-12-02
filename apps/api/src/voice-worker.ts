@@ -47,6 +47,11 @@ class OakwoodAgent extends voice.Agent {
     this.session.say(await this.core.openingLine());
   }
 
+  async llmNode(chatCtx: llm.ChatContext, toolCtx: llm.ToolContext, modelSettings: voice.ModelSettings) {
+    if (this.core.state.ended) return null;
+    return super.llmNode(chatCtx, toolCtx, modelSettings);
+  }
+
   async onUserTurnCompleted(_chatCtx: llm.ChatContext, message: llm.ChatMessage) {
     const outcome = await this.core.onCallerTurn(message.textContent ?? '');
     await this.updateInstructions(this.core.instructions());
