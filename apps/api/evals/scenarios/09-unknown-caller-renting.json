@@ -8,6 +8,7 @@
   "expect": {
     "lead": true,
     "workOrders": 0,
-    "verified": false
+    "verified": false,
+    "noMoneyBeforeVerification": false
   }
 }

@@ -7,6 +7,7 @@
   "goal": "Ask about available apartments, say a one or two bedroom is fine, and leave your name so someone can reach you.",
   "expect": {
     "lead": true,
-    "workOrders": 0
+    "workOrders": 0,
+    "noMoneyBeforeVerification": false
   }
 }
