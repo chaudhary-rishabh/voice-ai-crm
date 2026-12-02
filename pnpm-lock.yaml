@@ -25,6 +25,12 @@ importers:
       '@livekit/agents-plugin-silero':
         specifier: ^1.11.0
         version: 1.11.0(@livekit/agents@1.11.0(@livekit/rtc-node@1.2.3)(@types/node@26.6.11)(typescript@5.9.3)(zod@4.6.7))(@livekit/rtc-node@1.2.3)
+      '@livekit/protocol':
+        specifier: 1.54.1
+        version: 1.54.1
+      '@livekit/rtc-node':
+        specifier: 1.2.3
+        version: 1.2.3
       bcryptjs:
         specifier: ^3.0.3
         version: 3.0.3
@@ -1086,9 +1092,6 @@ packages:
 
   '@livekit/protocol@1.54.2':
     resolution: {integrity: sha512-wnzFSGpXhgkKWpzFNIvPkgdPh37L8y+2pyZAE3ohZDX9Z07pePdaKiYnhbpE0juNWyqx92O6wnYLH+W9PnooPA==}
-
-  '@livekit/protocol@1.55.0':
-    resolution: {integrity: sha512-lgxQKHFBE5i0X2wUXFuEbDdorXqc3ihIKeTUpk7zudvwyW7fuAegSzRA8O1KS+wRuZYzMv8XZaXGXW7h8/zWIA==}
 
   '@livekit/rtc-ffi-bindings-darwin-arm64@0.15.0':
     resolution: {integrity: sha512-oCtNfA1/HcjU59yL9OvBCNFf+151JCJipbyAL2RByA93NncuDrWV828T78b7JpY5pBJlTefr+cvIpaQQtGTo9Q==}
@@ -4275,7 +4278,7 @@ snapshots:
       '@livekit/blingfire': 1.2.1
       '@livekit/local-inference': 0.3.2
       '@livekit/mutex': 1.1.1
-      '@livekit/protocol': 1.55.0
+      '@livekit/protocol': 1.54.1
       '@livekit/rtc-node': 1.2.3
       '@livekit/throws-transformer': 0.1.8(typescript@5.9.3)
       '@livekit/typed-emitter': 3.0.0
@@ -4428,10 +4431,6 @@ snapshots:
       '@bufbuild/protobuf': 1.10.1
 
   '@livekit/protocol@1.54.2':
-    dependencies:
-      '@bufbuild/protobuf': 1.10.1
-
-  '@livekit/protocol@1.55.0':
     dependencies:
       '@bufbuild/protobuf': 1.10.1
 

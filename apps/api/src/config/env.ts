@@ -48,6 +48,10 @@ const EnvSchema = z.object({
 
   LIVEKIT_SIP_OUTBOUND_TRUNK_ID: z.string().optional(),
   TWILIO_PHONE_NUMBER: z.string().optional(),
+  TWILIO_ACCOUNT_SID: z.string().optional(),
+  TWILIO_AUTH_TOKEN: z.string().optional(),
+  TWILIO_AREA_CODE: z.string().regex(/^\d{3}$/).default('512'),
+  LIVEKIT_SIP_URI: z.string().optional(),
 
   OFFICE_PHONE: z.string().default('+15125550100'),
 });
@@ -62,4 +66,4 @@ if (!parsed.success) {
 export const env = parsed.data;
 export const isProd = env.NODE_ENV === 'production';
 export const voiceConfigured = Boolean(env.LIVEKIT_URL && env.LIVEKIT_API_KEY && env.LIVEKIT_API_SECRET);
-export const phoneConfigured = voiceConfigured && Boolean(env.LIVEKIT_SIP_OUTBOUND_TRUNK_ID);
+export const phoneConfigured = voiceConfigured && Boolean(env.LIVEKIT_SIP_OUTBOUND_TRUNK_ID && env.TWILIO_PHONE_NUMBER);

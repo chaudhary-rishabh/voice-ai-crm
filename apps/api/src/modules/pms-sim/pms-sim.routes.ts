@@ -4,6 +4,7 @@ import { env } from '../../config/env.js';
 import { AppError, badRequest, notFound } from '../../lib/errors.js';
 import { sleep } from '../../lib/retry.js';
 import { validate } from '../../middleware/validate.js';
+import { e164 } from '../../lib/phone.js';
 import { faultInjection, shouldStallAfterWrite } from './pms-sim.faults.js';
 import { pmsRepo } from './pms-sim.repo.js';
 import { pmsService } from './pms-sim.service.js';
@@ -34,6 +35,11 @@ pmsSimRoutes.get('/residents/overdue', async (_req, res) => {
 });
 pmsSimRoutes.get('/residents/:id', validate({ params: idParam }), async (req, res) => {
   res.json({ data: await pmsService.residentDetail(Number(req.params.id)) });
+});
+pmsSimRoutes.patch('/residents/:id', validate({ params: idParam, body: z.object({ phoneE164: e164 }) }), async (req, res) => {
+  const id = Number(req.params.id);
+  if (!(await pmsRepo.updateResidentPhone(id, req.body.phoneE164))) throw notFound('Resident not found');
+  res.json({ data: await pmsService.residentDetail(id) });
 });
 pmsSimRoutes.get('/residents/:id/balance', validate({ params: idParam }), async (req, res) => {
   res.json({ data: await pmsService.balance(Number(req.params.id)) });

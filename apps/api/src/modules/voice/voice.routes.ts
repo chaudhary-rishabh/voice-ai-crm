@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { voiceConfigured, phoneConfigured } from '../../config/env.js';
+import { env, phoneConfigured, voiceConfigured } from '../../config/env.js';
 import { badRequest } from '../../lib/errors.js';
 import { validate } from '../../middleware/validate.js';
 import { pmsClient } from '../pms-client/pms-client.js';
@@ -14,7 +14,9 @@ const tokenSchema = z.object({
 
 export const voiceRoutes = Router();
 
-voiceRoutes.get('/status', (_req, res) => res.json({ data: { voiceConfigured, phoneConfigured } }));
+voiceRoutes.get('/status', (_req, res) =>
+  res.json({ data: { voiceConfigured, phoneConfigured, phoneNumber: env.TWILIO_PHONE_NUMBER || null } }),
+);
 
 voiceRoutes.post('/token', validate({ body: tokenSchema }), async (req, res) => {
   const body = req.body as z.infer<typeof tokenSchema>;

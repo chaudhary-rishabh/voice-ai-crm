@@ -2,11 +2,12 @@ import { callsRepo } from '../calls/calls.repo.js';
 import { createPmsClient, type PmsClientOptions } from '../pms-client/pms-client.js';
 import { SAFETY_MESSAGE, VOICEMAIL_MESSAGE, detectEmergency, detectVoicemail } from './agent.policies.js';
 import { INBOUND_GREETING, buildInstructions, outboundGreeting } from './agent.prompts.js';
-import { createSessionState, type CallDirection, type CallMode, type SessionState } from './agent.session.js';
+import { createSessionState, type CallDirection, type CallMode, type CallPurpose, type SessionState } from './agent.session.js';
 import { escalateEmergency, runTool } from './agent.tools.js';
 
 export type StartCallInput = {
   direction: CallDirection;
+  purpose?: CallPurpose;
   mode: CallMode;
   callerPhone?: string | null;
   targetResidentId?: number | null;
@@ -27,7 +28,7 @@ export class AgentCore {
       toNumber: input.direction === 'outbound' ? input.toNumber ?? null : null,
       residentPmsId: input.targetResidentId ?? null,
     });
-    const state = createSessionState({ callId: call.id, direction: input.direction, mode: input.mode, callerPhone: input.callerPhone, targetResidentId: input.targetResidentId, pms: input.pms });
+    const state = createSessionState({ callId: call.id, direction: input.direction, purpose: input.purpose, mode: input.mode, callerPhone: input.callerPhone, targetResidentId: input.targetResidentId, pms: input.pms });
     return new AgentCore(state);
   }
 

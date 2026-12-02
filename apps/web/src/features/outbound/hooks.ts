@@ -14,3 +14,8 @@ export function useOptOut() {
   const qc = useQueryClient();
   return useMutation({ mutationFn: outboundApi.optOut, onSuccess: () => qc.invalidateQueries({ queryKey: ['outbound'] }) });
 }
+
+export function usePhoneCall() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: outboundApi.call, onSuccess: () => qc.invalidateQueries({ queryKey: ['outbound'] }) });
+}

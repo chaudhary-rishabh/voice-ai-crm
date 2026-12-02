@@ -8,6 +8,7 @@ import { Table, Td, Th, Tr } from '@/components/ui/table';
 import { money, phone } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useResidents } from '../hooks';
+import { EditPhoneDialog } from './edit-phone-dialog';
 
 export function ResidentsList() {
   const residents = useResidents();
@@ -43,7 +44,12 @@ export function ResidentsList() {
                     <p className="font-mono text-[13px]">{r.unitNumber}</p>
                     <p className="text-xs text-muted">{r.propertyName}</p>
                   </Td>
-                  <Td className="font-mono text-[13px]">{phone(r.phoneE164)}</Td>
+                  <Td>
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[13px]">
+                      {phone(r.phoneE164)}
+                      <EditPhoneDialog resident={r} />
+                    </span>
+                  </Td>
                   <Td>
                     <Badge tone={r.status === 'current' ? 'ok' : 'neutral'}>{r.status === 'current' ? 'Current' : 'Past'}</Badge>
                   </Td>
