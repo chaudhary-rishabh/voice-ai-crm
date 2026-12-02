@@ -1,33 +1,52 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 const LEFT =
   'https://img.magnific.com/premium-photo/busy-city-crosswalk-with-skyline-view_124595-9782.jpg?semt=ais_hybrid&w=740&q=80';
 const RIGHT = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS_hqLG2TUQQ6rTXi9QsnzB0nYxJULDciJHGFkKzsJxIw&s=10';
 
+const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
+
 export function HeroReel() {
+  const root = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
-  const [spread, setSpread] = useState(false);
 
   useEffect(() => {
-    const v = video.current;
+    const el = root.current;
     const card = main.current;
-    if (!v || !card) return;
+    const v = video.current;
+    if (!el || !card || !v) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     v.src = window.innerWidth <= 900 ? '/media/hero-city-960.mp4' : '/media/hero-city.mp4';
 
+    let target = 0;
+    let current = 0;
     let frame = 0;
-    const check = () => {
-      frame = 0;
-      const rect = card.getBoundingClientRect();
-      setSpread(window.scrollY >= rect.height * 0.5 && rect.top < window.innerHeight * 0.85);
+    const paint = (p: number) => el.style.setProperty('--p', p.toFixed(4));
+    const measure = () => {
+      target = clamp01(window.scrollY / (card.offsetHeight * 1.1));
+    };
+    const step = () => {
+      current += (target - current) * 0.1;
+      if (Math.abs(target - current) < 0.0005) current = target;
+      paint(current);
+      frame = current === target ? 0 : requestAnimationFrame(step);
     };
     const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(check);
+      measure();
+      if (reduce) {
+        current = target;
+        paint(current);
+        return;
+      }
+      if (!frame) frame = requestAnimationFrame(step);
     };
-    check();
+
+    measure();
+    current = target;
+    paint(current);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
 
@@ -50,7 +69,7 @@ export function HeroReel() {
   }, []);
 
   return (
-    <div className={spread ? 'reel spread' : 'reel'}>
+    <div ref={root} className="reel">
       <figure className="reel-side reel-l">
         <img src={LEFT} alt="Busy city crosswalk with the skyline behind it" loading="lazy" decoding="async" referrerPolicy="no-referrer" />
       </figure>
