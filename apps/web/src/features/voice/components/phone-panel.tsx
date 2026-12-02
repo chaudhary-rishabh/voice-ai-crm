@@ -38,7 +38,7 @@ export function PhonePanel({ status, residents }: { status: VoiceStatus; residen
       <div className="py-6 text-center">
         <p className="font-semibold">Phone calling isn’t set up on this server</p>
         <p className="mx-auto mt-1 max-w-md text-sm text-muted">
-          Add the Twilio account SID, auth token and LiveKit SIP URI to the API, then run the telephony setup script. It buys a number and connects it to the agent.
+          Add a Telnyx API key and the LiveKit SIP URI to the API, then run the telephony setup script. It buys a number and connects it to the agent.
         </p>
       </div>
     );
