@@ -145,6 +145,23 @@ Three services: `web` (Next.js standalone, port 3000), `api` (runs migrations, t
 
 The API image uses `node:22-bookworm-slim` rather than Alpine because the LiveKit native bindings and the turn detector's ONNX runtime ship glibc builds only. The web image uses `node:22-alpine`.
 
+### Production on a single server
+
+`docker-compose.prod.yml` adds Caddy in front of the API with automatic HTTPS, keeps port 4000 private, and only starts the voice worker once LiveKit and Deepgram keys are present.
+
+```bash
+sudo bash deploy/ec2-bootstrap.sh
+cd /opt/voice-ai-crm
+cp apps/api/.env.example apps/api/.env
+echo "API_DOMAIN=api.example.com" > .env
+bash deploy/deploy.sh
+docker compose exec api node dist/db/seed.js
+```
+
+Point an A record for `API_DOMAIN` at the server first, and open ports 80 and 443. In `apps/api/.env`, set `WEB_ORIGIN` to the frontend URL and `API_URL` to `https://<API_DOMAIN>`. Run `bash deploy/deploy.sh` again after pulling new code or adding keys.
+
+The frontend deploys to Vercel with `apps/web` as the root directory and `NEXT_PUBLIC_API_URL` set to the API URL. Keep both on subdomains of the same domain so the refresh cookie stays first-party.
+
 ## Evals
 
 Each scenario in `apps/api/evals/scenarios` describes a caller persona, a goal, optional PMS faults and ASR noise, and what must be true afterwards. A second model plays the caller; the agent runs through the same `AgentCore` the voice worker uses. Assertions are checked in code against Postgres and the PMS:
