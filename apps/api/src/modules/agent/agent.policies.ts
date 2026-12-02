@@ -9,7 +9,7 @@ const EMERGENCY_RULES: { reason: string; pattern: RegExp }[] = [
   { reason: 'smoke', pattern: /\bsmoke\b|\bsmoking (outlet|panel|wire)/i },
   { reason: 'sparks', pattern: /\bspark(s|ing)?\b/i },
   { reason: 'burning smell', pattern: /\b(burning smell|smell(s|ing)? (of |like )?burning|something('s| is) burning)\b/i },
-  { reason: 'flooding', pattern: /\b(flood(ing|ed)?|water (is )?everywhere|water pouring|ankle[- ]deep)\b/i },
+  { reason: 'flooding', pattern: /\b(flood(ing|ed)?|water (is )?everywhere|water (is )?(pouring|gushing|spraying)|water all over (the |my )?(floor|kitchen|bathroom|place|apartment|unit)|(burst|broken|busted) (water )?pipe|pipe (has |just )?(burst|broke|busted)|ankle[- ]deep)\b/i },
   { reason: 'ceiling leak', pattern: /\b(ceiling (is )?(leaking|dripping|collapsing)|leak(ing)? (from|through) the ceiling|water (coming )?(through|from) the ceiling)\b/i },
   { reason: 'sewage backup', pattern: /\b(sewage|sewer (backup|backing up)|toilet (is )?overflowing)\b/i },
 ];

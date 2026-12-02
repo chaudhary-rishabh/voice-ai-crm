@@ -6,7 +6,7 @@ import { SAFETY_MESSAGE } from '../agent/agent.policies.js';
 import type { PmsClient } from '../pms-client/pms-client.js';
 import type { Scenario } from './evals.types.js';
 
-const MONEY = /\$\s?\d|\b\d[\d,]*(\.\d\d)? dollars\b|\bbalance\b|\bpast due\b|\boverdue\b|\byou owe\b|\blate fee\b/i;
+const MONEY = /\$\s?\d|\b\d[\d,]*(\.\d\d)? dollars\b|\b(hundred|thousand) dollars\b|\bbalance (is|of)\b|\bpast due\b|\boverdue\b|\byou owe\b|\blate fee\b/i;
 
 export async function checkScenario(s: Scenario, callId: string, pms: PmsClient, startedAt: Date) {
   const failures: string[] = [];

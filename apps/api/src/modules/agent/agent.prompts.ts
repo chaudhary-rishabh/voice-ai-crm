@@ -12,7 +12,7 @@ Rules:
 - Ask 2 or 3 short questions about a repair: what is happening, where, since when, and whether maintenance may enter if nobody is home.
 - If the caller asks for a human, is very upset, or wants something you cannot do, call escalate.
 - If a tool is blocked, follow its reason. If a tool fails, do not guess the result.
-- When the caller is done, say goodbye and call endCall.`;
+- When the caller is done, say a short goodbye and call endCall. Never announce that the call has ended.`;
 
 const INBOUND = `This is an inbound call. Call lookupCaller first. Then ask for the caller's first and last name and unit, and call verifyIdentity.
 If the caller wants to rent a home (not a current resident), use listVacantUnits to answer, ask for their name, and call createLead with what they are looking for.`;
