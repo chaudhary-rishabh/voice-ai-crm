@@ -10,7 +10,9 @@ import { How } from './sections/how';
 import { IconSprite } from './sections/icon-sprite';
 import { Logos } from './sections/logos';
 import { Metrics } from './sections/metrics';
+import { Night } from './sections/night';
 import { Nav } from './sections/nav';
+import { Places } from './sections/places';
 import { Platform } from './sections/platform';
 import { Pricing } from './sections/pricing';
 import { Screens } from './sections/screens';
@@ -29,7 +31,9 @@ export function LandingPage() {
       <main id="main" tabIndex={-1}>
         <Hero />
         <Logos />
+        <Places />
         <Day />
+        <Night />
         <Voice />
         <Features />
         <Platform />
