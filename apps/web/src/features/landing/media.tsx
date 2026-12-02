@@ -21,6 +21,10 @@ export function Photo({ id, alt, sizes, eager = false }: { id: string; alt: stri
   );
 }
 
+export function RemotePhoto({ src, alt }: { src: string; alt: string }) {
+  return <img src={src} alt={alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" />;
+}
+
 export function LoopVideo({ src, poster, label }: { src: string; poster: string; label: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [paused, setPaused] = useState(false);
