@@ -26,27 +26,40 @@ export function telnyx(apiKey: string) {
 
   const query = (params: Record<string, string>) => `?${new URLSearchParams(params).toString()}`;
 
-  async function saveProfile(existing: Profile | undefined, destinations: string[]) {
-    const body = { name: NAME, traffic_type: 'conversational', service_plan: 'global', whitelisted_destinations: destinations };
-    if (existing) return call<Profile>('PATCH', `/outbound_voice_profiles/${existing.id}`, body);
-    return call<Profile>('POST', '/outbound_voice_profiles', body);
+  const atLimit = (err: unknown) => err instanceof Error && err.message.includes('only have');
+
+  async function upsert<T extends { id: string }>(path: string, existing: T | undefined, fallback: T | undefined, body: object): Promise<T> {
+    if (existing) return call<T>('PATCH', `${path}/${existing.id}`, body);
+    try {
+      return await call<T>('POST', path, body);
+    } catch (err) {
+      if (fallback && atLimit(err)) return call<T>('PATCH', `${path}/${fallback.id}`, body);
+      throw err;
+    }
   }
 
   async function ensureProfile() {
-    const profiles = await call<Profile[]>('GET', `/outbound_voice_profiles${query({ 'filter[name][contains]': NAME })}`);
+    const profiles = await call<Profile[]>('GET', '/outbound_voice_profiles');
     const existing = profiles.find((p) => p.name === NAME);
+    const save = (destinations: string[]) =>
+      upsert<Profile>('/outbound_voice_profiles', existing, profiles[0], {
+        name: NAME,
+        traffic_type: 'conversational',
+        service_plan: 'global',
+        whitelisted_destinations: destinations,
+      });
     try {
-      return await saveProfile(existing, DESTINATIONS);
+      return await save(DESTINATIONS);
     } catch (err) {
       if (!(err instanceof Error) || !err.message.includes('upgrade')) throw err;
       console.warn('This Telnyx account must be upgraded before it can call India. Allowing the US and Canada only; run the setup again after upgrading.');
-      return saveProfile(existing, ['US', 'CA']);
+      return save(['US', 'CA']);
     }
   }
 
   async function ensureConnection(profileId: string, username: string, password: string) {
-    const connections = await call<Connection[]>('GET', `/fqdn_connections${query({ 'filter[connection_name][contains]': NAME })}`);
-    const body = {
+    const connections = await call<Connection[]>('GET', '/fqdn_connections');
+    return upsert<Connection>('/fqdn_connections', connections.find((c) => c.connection_name === NAME), connections[0], {
       active: true,
       connection_name: NAME,
       anchorsite_override: 'Latency',
@@ -55,10 +68,7 @@ export function telnyx(apiKey: string) {
       password,
       inbound: { ani_number_format: '+E.164', dnis_number_format: '+e164' },
       outbound: { outbound_voice_profile_id: profileId },
-    };
-    const existing = connections.find((c) => c.connection_name === NAME);
-    if (existing) return call<Connection>('PATCH', `/fqdn_connections/${existing.id}`, body);
-    return call<Connection>('POST', '/fqdn_connections', body);
+    });
   }
 
   async function ensureFqdn(connectionId: string, sipHost: string) {
