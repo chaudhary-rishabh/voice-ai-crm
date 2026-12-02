@@ -41,6 +41,7 @@ export class TextConversation {
     if (pre.say) this.history.push({ role: 'assistant', content: pre.say });
 
     const tools: AgentReply['tools'] = [];
+    const spoken: string[] = [];
     let text = '';
     for (let step = 0; step <= MAX_TOOL_STEPS; step++) {
       const completion = await llmClient().chat.completions.create({
@@ -58,6 +59,7 @@ export class TextConversation {
         if (text) this.history.push({ role: 'assistant', content: text });
         break;
       }
+      if (msg.content?.trim()) spoken.push(msg.content.trim());
       this.history.push({ role: 'assistant', content: msg.content ?? null, tool_calls: calls });
       for (const call of calls) {
         let args: unknown = {};
@@ -71,7 +73,7 @@ export class TextConversation {
         this.history.push({ role: 'tool', tool_call_id: call.id, content: JSON.stringify({ status: result.status, ...result.data }) });
       }
     }
-    const full = [pre.say, text].filter(Boolean).join(' ');
+    const full = [pre.say, ...spoken, text].filter(Boolean).join(' ');
     const latencyMs = Date.now() - started;
     await this.core.onAgentTurn(full, latencyMs);
     return { text: full, latencyMs, ended: this.core.state.ended, tools };

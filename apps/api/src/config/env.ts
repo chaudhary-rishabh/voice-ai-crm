@@ -23,7 +23,7 @@ const EnvSchema = z.object({
 
   LLM_API_KEY: z.string().optional(),
   LLM_BASE_URL: z.string().optional(),
-  LLM_MODEL: z.string().default('gpt-4.1-mini'),
+  LLM_MODEL: z.string().default('deepseek-flash'),
   EVAL_CALLER_MODEL: z.string().optional(),
 
   DEEPGRAM_API_KEY: z.string().optional(),
@@ -48,5 +48,5 @@ if (!parsed.success) {
 
 export const env = parsed.data;
 export const isProd = env.NODE_ENV === 'production';
-export const voiceConfigured = Boolean(env.LIVEKIT_URL && env.LIVEKIT_API_KEY && env.LIVEKIT_API_SECRET);
+export const voiceConfigured = Boolean(env.LIVEKIT_URL && env.LIVEKIT_API_KEY && env.LIVEKIT_API_SECRET && env.DEEPGRAM_API_KEY);
 export const phoneConfigured = voiceConfigured && Boolean(env.LIVEKIT_SIP_OUTBOUND_TRUNK_ID);

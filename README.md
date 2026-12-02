@@ -113,7 +113,7 @@ All variables live in `apps/api/.env.example`.
 | `JWT_ACCESS_SECRET` | Auth. At least 16 characters. |
 | `PMS_API_KEY` | The API's own calls to the simulated PMS. |
 | `PMS_FAULT_RATE`, `PMS_MAX_DELAY_MS` | How unreliable the PMS is (default 5% errors, up to 1.5 s latency). |
-| `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` | The agent. Any OpenAI-compatible endpoint. |
+| `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` | The agent. Any OpenAI-compatible endpoint; the deployment uses DeepSeek (`https://api.deepseek.com`, `deepseek-flash`). |
 | `EVAL_CALLER_MODEL` | Optional separate model for the simulated caller in evals. |
 | `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | Browser voice calls and the worker. |
 | `DEEPGRAM_API_KEY` | Speech to text, and text to speech when Cartesia isn't set. |
