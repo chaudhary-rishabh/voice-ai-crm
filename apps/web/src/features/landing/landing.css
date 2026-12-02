@@ -1209,7 +1209,7 @@ html{background:#FFFFFF}
 .reel{--c:min(50vw,960px);--s:min(20vw,384px);--p:0;position:relative;display:flex;justify-content:center;align-items:center;margin-top:clamp(18px,2.2vw,36px);padding-block:clamp(16px,2.4vw,36px)}
 .reel-main{position:relative;z-index:2;width:var(--c);aspect-ratio:16 / 10;border-radius:26px;overflow:hidden;background:#0B0D14 url(/media/hero-city.webp) center / cover no-repeat;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 2px 6px rgba(90,35,5,.08),0 50px 90px -40px rgba(90,35,5,.55)}
 .reel-main video{display:block;width:100%;height:100%;object-fit:cover}
-.reel-side{--dir:1;position:absolute;left:50%;top:50%;z-index:1;width:var(--s);aspect-ratio:4 / 5;margin:0;border-radius:22px;overflow:hidden;background:#1C1410;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 34px 60px -30px rgba(90,35,5,.5);will-change:transform;transform:translate(calc(-50% + var(--dir) * (var(--c) / 2 - var(--s) * .4 + var(--p) * var(--s) * .8)),calc(-50% + var(--p) * 7%)) rotate(calc(var(--dir) * var(--p) * 4deg)) scale(calc(.94 + var(--p) * .06))}
+.reel-side{--dir:1;transform-origin:50% 100%;position:absolute;left:50%;top:50%;z-index:1;width:var(--s);aspect-ratio:4 / 5;margin:0;border-radius:22px;overflow:hidden;background:#1C1410;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 34px 60px -30px rgba(90,35,5,.5);will-change:transform;transform:translate(calc(-50% + var(--dir) * (var(--c) / 2 - var(--s) * .4 + var(--p) * var(--s) * .8)),calc(-50% + 3% + var(--p) * 5%)) rotate(calc(var(--dir) * (6deg + var(--p) * 3deg))) scale(calc(.94 + var(--p) * .06))}
 .reel-l{--dir:-1}
 .reel-side img{display:block;width:100%;height:100%;object-fit:cover}
 @media (max-width:860px){
