@@ -1,3 +1,5 @@
+import { HeroReel } from './hero-reel';
+
 export function Hero() {
   return (
     <section className="hero" aria-labelledby="hero-h">
@@ -17,6 +19,7 @@ export function Hero() {
           </div>
         </div>
       </div>
+      <HeroReel />
       <div className="wrap">
         <figure className="stage" id="stage" aria-labelledby="stage-desc">
           <figcaption id="stage-desc" className="sr-only">
