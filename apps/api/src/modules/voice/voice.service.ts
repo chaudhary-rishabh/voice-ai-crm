@@ -54,7 +54,7 @@ export async function dialOutbound(input: { residentId: number; phone: string; p
   await sip.createSipParticipant(env.LIVEKIT_SIP_OUTBOUND_TRUNK_ID!, input.phone, roomName, {
     participantIdentity: `phone-${input.residentId}-${Date.now()}`,
     participantName: 'Resident',
-    fromNumber: env.TWILIO_PHONE_NUMBER,
+    fromNumber: env.PHONE_NUMBER,
     ringingTimeout: 30,
     maxCallDuration: 900,
     krispEnabled: true,

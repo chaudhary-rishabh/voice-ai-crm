@@ -2,23 +2,25 @@
 
 Phone calling is optional. Without it, everything works in the browser through LiveKit WebRTC, and rent calls are queued but not dialed. With it, residents can ring a real number and the agent can dial residents, both ways through the same voice worker, voice and rules as the browser.
 
-The path is a Twilio Elastic SIP trunk into LiveKit SIP. A phone caller is just another participant in a LiveKit room.
+The path is a SIP trunk into LiveKit SIP. A phone caller is just another participant in a LiveKit room. Telnyx is the default carrier because it's about half Twilio's per-minute price; Twilio is supported too.
 
 ```
-Inbound   phone ─▶ Twilio number ─▶ SIP trunk (origination) ─▶ LiveKit SIP ─▶ room "call-…" ─▶ agent
-Outbound  API createSipParticipant ─▶ LiveKit outbound trunk ─▶ Twilio termination ─▶ resident's phone
+Inbound   phone ─▶ carrier number ─▶ SIP trunk ─▶ LiveKit SIP ─▶ room "call-…" ─▶ agent
+Outbound  API createSipParticipant ─▶ LiveKit outbound trunk ─▶ carrier ─▶ resident's phone
 ```
 
 ## What you need
 
 | Variable | Where to find it |
 | --- | --- |
-| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` | Twilio console, Account info on the home page. |
+| `TELNYX_API_KEY` | Telnyx portal, Account settings, Keys & credentials, API keys. Create a v2 key. |
 | `LIVEKIT_SIP_URI` | LiveKit Cloud, Settings, Project, SIP URI. Looks like `sip:abc123xyz.sip.livekit.cloud`. |
-| `TWILIO_AREA_CODE` | Optional. US area code for the number the script buys. Default `512` (Austin). |
-| `TWILIO_PHONE_NUMBER` | Optional before setup. Set it to use a number you already own instead of buying one. |
+| `PHONE_AREA_CODE` | Optional. US area code for the number the script buys. Default `512` (Austin). |
+| `PHONE_NUMBER` | Optional before setup. Set it to use a number you already own instead of buying one. |
 
-A Twilio trial account can only call numbers you've verified in the console, and plays a short trial notice at the start of every call. Upgrade the account for natural-sounding calls to anyone.
+To use Twilio instead, set `TELEPHONY_PROVIDER=twilio` with `TWILIO_ACCOUNT_SID` and `TWILIO_AUTH_TOKEN` in place of `TELNYX_API_KEY`.
+
+A Telnyx trial account can only call and receive calls from your own verified number, caps calls at 10 minutes, and plays a short notice before machine-generated speech. Add funds to upgrade the account for natural-sounding calls to anyone.
 
 ## Run the setup
 
@@ -34,19 +36,20 @@ On the server, run it inside the API container:
 docker compose -f docker-compose.prod.yml exec api node dist/scripts/telephony-setup.js
 ```
 
-The script is safe to run again. It:
+The script is safe to run again. With Telnyx it:
 
-1. Uses `TWILIO_PHONE_NUMBER`, reuses a number it bought before, or buys a voice number in `TWILIO_AREA_CODE`.
-2. Creates or reuses an Elastic SIP trunk named `crm-ai` with a `*.pstn.twilio.com` termination domain.
-3. Points the trunk's origination at `LIVEKIT_SIP_URI` over TCP, so incoming calls reach LiveKit.
-4. Replaces the trunk's credential list with a fresh username and password.
-5. Attaches the number to the trunk.
-6. In LiveKit, replaces any `crm-ai` trunks and dispatch rule with an inbound trunk (Krisp noise cancellation on), a dispatch rule that puts each caller in their own `call-` room with the agent named `LIVEKIT_AGENT_NAME`, and an outbound trunk using those credentials.
+1. Creates or updates an outbound voice profile named `crm-ai` for conversational traffic, allowed to dial the US, Canada and India.
+2. Creates or updates an FQDN connection named `crm-ai` pointing at `LIVEKIT_SIP_URI` over TCP, with fresh outbound credentials and numbers in `+E.164` format.
+3. Uses `PHONE_NUMBER`, reuses the number already on the connection, or orders a voice number in `PHONE_AREA_CODE`, and assigns it to the connection.
+
+With Twilio it creates an Elastic SIP trunk named `crm-ai` with origination to LiveKit, a credential list and the number.
+
+Then, for either carrier, it replaces any `crm-ai` trunks and dispatch rule in LiveKit with an inbound trunk (Krisp noise cancellation on), a dispatch rule that puts each caller in their own `call-` room with the agent named `LIVEKIT_AGENT_NAME`, and an outbound trunk using the carrier credentials.
 
 It prints two lines. Add them to `apps/api/.env` and redeploy:
 
 ```
-TWILIO_PHONE_NUMBER=+15125550123
+PHONE_NUMBER=+15125550123
 LIVEKIT_SIP_OUTBOUND_TRUNK_ID=ST_xxxxxxxxxxxx
 ```
 
@@ -60,13 +63,18 @@ LIVEKIT_SIP_OUTBOUND_TRUNK_ID=ST_xxxxxxxxxxxx
 
 Calls show up under Calls with the transcript and tool calls, the same as browser calls.
 
-## Calling numbers outside the US
-
-Twilio blocks international destinations until you allow them. In the Twilio console open Elastic SIP Trunking, Settings, Geo permissions, and tick each country you'll dial, for example India for `+91` numbers.
-
 ## Cost
 
-Roughly, on Twilio pay-as-you-go: a US local number is about $1.15 a month, and US minutes are around a cent each. International minutes vary by country. LiveKit Cloud bills SIP minutes and agent minutes on top. Telnyx is a cheaper drop-in for the trunk if volume grows.
+Published pay-as-you-go list prices for US calls:
+
+| | Number | Outbound | Inbound |
+| --- | --- | --- | --- |
+| Telnyx | $1.00 / month | $0.005 / min | $0.0032 / min |
+| Twilio | $1.15 / month | about $0.01 / min | $0.0034 / min |
+
+International minutes, including India, are priced per destination. LiveKit Cloud bills SIP and agent minutes on top.
+
+LiveKit also includes one free US number with 50 free inbound minutes on its free plan, but it only takes incoming calls for now, so it can't be used for rent calls.
 
 ## Things to know
 

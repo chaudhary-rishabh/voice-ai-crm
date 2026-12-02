@@ -15,7 +15,7 @@ const tokenSchema = z.object({
 export const voiceRoutes = Router();
 
 voiceRoutes.get('/status', (_req, res) =>
-  res.json({ data: { voiceConfigured, phoneConfigured, phoneNumber: env.TWILIO_PHONE_NUMBER || null } }),
+  res.json({ data: { voiceConfigured, phoneConfigured, phoneNumber: env.PHONE_NUMBER || null } }),
 );
 
 voiceRoutes.post('/token', validate({ body: tokenSchema }), async (req, res) => {

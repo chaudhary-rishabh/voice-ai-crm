@@ -120,8 +120,8 @@ All variables live in `apps/api/.env.example`.
 | `CARTESIA_API_KEY` | Optional. The agent's voice (Sonic 3) on your own Cartesia account. Without it, the same voice runs through LiveKit Inference. |
 | `CARTESIA_VOICE_ID` | Optional voice for the agent. |
 | `DEEPGRAM_API_KEY` | Optional. Speech to text on your own Deepgram account. Without it, Deepgram Nova-3 runs through LiveKit Inference on your LiveKit credits. |
-| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `LIVEKIT_SIP_URI` | Optional real phone calls. The setup script uses them to buy a number and wire it to the agent. See [docs/telephony.md](docs/telephony.md). |
-| `LIVEKIT_SIP_OUTBOUND_TRUNK_ID`, `TWILIO_PHONE_NUMBER` | Printed by the telephony setup script. Both must be set for the agent to dial out. |
+| `TELNYX_API_KEY`, `LIVEKIT_SIP_URI` | Optional real phone calls. The setup script uses them to buy a number and wire it to the agent. Set `TELEPHONY_PROVIDER=twilio` with `TWILIO_ACCOUNT_SID` and `TWILIO_AUTH_TOKEN` to use Twilio instead. See [docs/telephony.md](docs/telephony.md). |
+| `PHONE_NUMBER`, `LIVEKIT_SIP_OUTBOUND_TRUNK_ID` | Printed by the telephony setup script. Both must be set for phone calls. |
 | `COOKIE_CROSS_SITE` | Set `true` when web and API run on different sites in production. |
 
 The web app needs only `NEXT_PUBLIC_API_URL`.
@@ -226,7 +226,7 @@ docs/
 - The PMS is simulated. A real integration (AppFolio, Yardi, Buildium) would replace `pms-sim` and keep `pms-client` as the boundary.
 - One organization per deployment; there are no tenants or roles yet.
 - Text conversations from `/api/agent/chat` are held in memory for 30 minutes, so they don't survive an API restart. Voice calls aren't affected.
-- Phone calling needs a Twilio account and is off until the telephony setup script has run.
+- Phone calling needs a Telnyx (or Twilio) account and is off until the telephony setup script has run.
 - Spanish isn't handled yet.
 
 ## Next steps
