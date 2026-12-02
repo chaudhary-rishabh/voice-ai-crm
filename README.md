@@ -32,7 +32,7 @@ flowchart LR
   LK[(LiveKit Cloud)]
   PG[(Postgres / Neon)]
   LLM[[OpenAI-compatible LLM]]
-  DG[[Cartesia STT / TTS]]
+  DG[[Deepgram STT / Cartesia TTS]]
 
   LP --> AUTH
   DB --> API
@@ -60,7 +60,7 @@ The voice worker and the text runner share one `AgentCore`, so tools, policies, 
 | Web | Next.js 16 App Router, TypeScript, Tailwind CSS 4, Radix primitives, TanStack Query, Zustand, React Hook Form + zod, LiveKit Components |
 | API | Express 5, Drizzle ORM, Postgres (Neon), zod, pino, helmet, express-rate-limit, bcryptjs, jsonwebtoken |
 | Agent | OpenAI-compatible chat completions with tool calling, model from `LLM_MODEL` |
-| Voice | LiveKit Agents (Node), Silero VAD, LiveKit turn detector, Cartesia Ink Whisper STT and Sonic 3 TTS (Deepgram Nova-3 and Aura when a Deepgram key is set) |
+| Voice | LiveKit Agents (Node), Silero VAD, LiveKit turn detector, Deepgram Nova-3 speech to text through LiveKit Inference (or your own Deepgram key), Cartesia Sonic 3 voice |
 | Tests | Vitest unit tests, scenario evals |
 
 ## Quick start
@@ -73,7 +73,7 @@ cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env.local
 ```
 
-Fill in `apps/api/.env`. The minimum is `DATABASE_URL`, `JWT_ACCESS_SECRET` and `PMS_API_KEY`. Add `LLM_API_KEY` to talk to the agent, and the LiveKit and Cartesia keys for voice.
+Fill in `apps/api/.env`. The minimum is `DATABASE_URL`, `JWT_ACCESS_SECRET` and `PMS_API_KEY`. Add `LLM_API_KEY` to talk to the agent, and the LiveKit keys for voice. Speech runs through LiveKit Inference unless you add your own Deepgram or Cartesia key.
 
 ```bash
 pnpm --filter api db:migrate
@@ -117,9 +117,9 @@ All variables live in `apps/api/.env.example`.
 | `LLM_EXTRA_BODY` | Optional JSON merged into every chat request. The deployment uses `{"thinking":{"type":"disabled"}}` for faster DeepSeek replies. |
 | `EVAL_CALLER_MODEL` | Optional separate model for the simulated caller in evals. |
 | `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | Browser voice calls and the worker. |
-| `CARTESIA_API_KEY` | Speech to text (Ink Whisper) and text to speech (Sonic 3). One key covers both. |
+| `CARTESIA_API_KEY` | Optional. The agent's voice (Sonic 3) on your own Cartesia account. Without it, the same voice runs through LiveKit Inference. |
 | `CARTESIA_VOICE_ID` | Optional voice for the agent. |
-| `DEEPGRAM_API_KEY` | Optional. When set, Deepgram Nova-3 handles speech to text instead. |
+| `DEEPGRAM_API_KEY` | Optional. Speech to text on your own Deepgram account. Without it, Deepgram Nova-3 runs through LiveKit Inference on your LiveKit credits. |
 | `LIVEKIT_SIP_OUTBOUND_TRUNK_ID`, `TWILIO_PHONE_NUMBER` | Optional real phone calls. See [docs/telephony.md](docs/telephony.md). |
 | `COOKIE_CROSS_SITE` | Set `true` when web and API run on different sites in production. |
 
@@ -149,7 +149,7 @@ The API image uses `node:22-bookworm-slim` rather than Alpine because the LiveKi
 
 ### Production on a single server
 
-`docker-compose.prod.yml` adds Caddy in front of the API with automatic HTTPS, keeps port 4000 private, and only starts the voice worker once LiveKit and speech (Cartesia or Deepgram) keys are present.
+`docker-compose.prod.yml` adds Caddy in front of the API with automatic HTTPS, keeps port 4000 private, and only starts the voice worker once LiveKit keys are present.
 
 ```bash
 sudo bash deploy/ec2-bootstrap.sh

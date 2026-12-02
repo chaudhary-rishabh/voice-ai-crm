@@ -7,7 +7,7 @@ main() {
   git pull --ff-only
 
   PROFILES=()
-  if grep -qE '^LIVEKIT_API_KEY=.+' apps/api/.env && grep -qE '^(DEEPGRAM|CARTESIA)_API_KEY=.+' apps/api/.env; then
+  if grep -qE '^LIVEKIT_API_KEY=.+' apps/api/.env; then
     PROFILES+=(--profile voice)
   fi
 

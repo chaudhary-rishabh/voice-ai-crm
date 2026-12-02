@@ -58,12 +58,12 @@ class OakwoodAgent extends voice.Agent {
 const speechToText = () =>
   env.DEEPGRAM_API_KEY
     ? new deepgram.STT({ model: 'nova-3', language: 'en-US', apiKey: env.DEEPGRAM_API_KEY })
-    : new cartesia.STT({ model: 'ink-whisper', language: 'en', apiKey: env.CARTESIA_API_KEY });
+    : new inference.STT({ model: 'deepgram/nova-3', language: 'en' });
 
 const textToSpeech = () =>
   env.CARTESIA_API_KEY
     ? new cartesia.TTS({ model: 'sonic-3', voice: env.CARTESIA_VOICE_ID, apiKey: env.CARTESIA_API_KEY })
-    : new deepgram.TTS({ model: 'aura-2-thalia-en', apiKey: env.DEEPGRAM_API_KEY });
+    : new inference.TTS({ model: 'cartesia/sonic-3', voice: env.CARTESIA_VOICE_ID, language: 'en' });
 
 export default defineAgent({
   prewarm: async (proc: JobProcess) => {
