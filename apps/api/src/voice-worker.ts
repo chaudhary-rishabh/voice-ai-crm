@@ -55,6 +55,16 @@ class OakwoodAgent extends voice.Agent {
   }
 }
 
+const speechToText = () =>
+  env.DEEPGRAM_API_KEY
+    ? new deepgram.STT({ model: 'nova-3', language: 'en-US', apiKey: env.DEEPGRAM_API_KEY })
+    : new cartesia.STT({ model: 'ink-whisper', language: 'en', apiKey: env.CARTESIA_API_KEY });
+
+const textToSpeech = () =>
+  env.CARTESIA_API_KEY
+    ? new cartesia.TTS({ model: 'sonic-3', voice: env.CARTESIA_VOICE_ID, apiKey: env.CARTESIA_API_KEY })
+    : new deepgram.TTS({ model: 'aura-2-thalia-en', apiKey: env.DEEPGRAM_API_KEY });
+
 export default defineAgent({
   prewarm: async (proc: JobProcess) => {
     proc.userData.vad = await silero.VAD.load();
@@ -85,9 +95,9 @@ export default defineAgent({
 
     const session = new voice.AgentSession({
       vad: ctx.proc.userData.vad as silero.VAD,
-      stt: new deepgram.STT({ model: 'nova-3', language: 'en-US', apiKey: env.DEEPGRAM_API_KEY }),
+      stt: speechToText(),
       llm: new openai.LLM({ model: env.LLM_MODEL, client: llmClient(), temperature: 0.3 }),
-      tts: env.CARTESIA_API_KEY ? new cartesia.TTS({ apiKey: env.CARTESIA_API_KEY }) : new deepgram.TTS({ model: 'aura-2-thalia-en', apiKey: env.DEEPGRAM_API_KEY }),
+      tts: textToSpeech(),
       turnHandling: { turnDetection: new inference.TurnDetector({ version: 'v1-mini' }), interruption: { enabled: true } },
       maxToolSteps: 5,
     });

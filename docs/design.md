@@ -53,7 +53,7 @@ Calling hours are checked in the resident's property time zone, which is why Mar
 
 ## Voice pipeline
 
-LiveKit Agents runs Silero VAD, the LiveKit turn detector, Deepgram Nova-3 for speech to text, the LLM with tools, and Cartesia (or Deepgram Aura) for speech. Interruptions are on, so a caller can talk over the agent.
+LiveKit Agents runs Silero VAD, the LiveKit turn detector, Cartesia Ink Whisper for speech to text, the LLM with tools, and Cartesia Sonic 3 for speech. A Deepgram key switches speech to text to Nova-3. Interruptions are on, so a caller can talk over the agent.
 
 The worker and the text runner both wrap `AgentCore`. The text runner (`/api/agent/chat`, the Text tab and the CLI) makes the agent testable without audio keys, and it is what the evals drive.
 

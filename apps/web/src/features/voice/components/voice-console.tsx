@@ -75,7 +75,7 @@ export function VoiceConsole() {
               <div className="py-6 text-center">
                 <p className="font-semibold">Voice isn’t set up on this server</p>
                 <p className="mx-auto mt-1 max-w-md text-sm text-muted">
-                  Add <code className="font-mono text-ink">LIVEKIT_URL</code>, <code className="font-mono text-ink">LIVEKIT_API_KEY</code> and <code className="font-mono text-ink">LIVEKIT_API_SECRET</code> to the API and start the voice worker. The Text tab works with just an LLM key.
+                  Add the LiveKit keys and a Cartesia key to the API, then start the voice worker. The Text tab works with just an LLM key.
                 </p>
                 <Button variant="secondary" className="mt-4" onClick={() => setMode('text')}>
                   Use text instead
