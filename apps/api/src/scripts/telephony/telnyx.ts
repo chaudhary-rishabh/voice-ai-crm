@@ -26,12 +26,22 @@ export function telnyx(apiKey: string) {
 
   const query = (params: Record<string, string>) => `?${new URLSearchParams(params).toString()}`;
 
-  async function ensureProfile() {
-    const profiles = await call<Profile[]>('GET', `/outbound_voice_profiles${query({ 'filter[name][contains]': NAME })}`);
-    const body = { name: NAME, traffic_type: 'conversational', service_plan: 'global', whitelisted_destinations: DESTINATIONS };
-    const existing = profiles.find((p) => p.name === NAME);
+  async function saveProfile(existing: Profile | undefined, destinations: string[]) {
+    const body = { name: NAME, traffic_type: 'conversational', service_plan: 'global', whitelisted_destinations: destinations };
     if (existing) return call<Profile>('PATCH', `/outbound_voice_profiles/${existing.id}`, body);
     return call<Profile>('POST', '/outbound_voice_profiles', body);
+  }
+
+  async function ensureProfile() {
+    const profiles = await call<Profile[]>('GET', `/outbound_voice_profiles${query({ 'filter[name][contains]': NAME })}`);
+    const existing = profiles.find((p) => p.name === NAME);
+    try {
+      return await saveProfile(existing, DESTINATIONS);
+    } catch (err) {
+      if (!(err instanceof Error) || !err.message.includes('upgrade')) throw err;
+      console.warn('This Telnyx account must be upgraded before it can call India. Allowing the US and Canada only; run the setup again after upgrading.');
+      return saveProfile(existing, ['US', 'CA']);
+    }
   }
 
   async function ensureConnection(profileId: string, username: string, password: string) {
