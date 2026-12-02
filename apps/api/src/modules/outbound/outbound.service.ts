@@ -1,5 +1,7 @@
 import { phoneConfigured } from '../../config/env.js';
+import { AppError, badRequest, conflict } from '../../lib/errors.js';
 import { logger } from '../../lib/logger.js';
+import { canCallNow, localTime } from '../../lib/time.js';
 import { outboundEligibility } from '../agent/agent.policies.js';
 import { pmsClient } from '../pms-client/pms-client.js';
 import { dialOutbound } from '../voice/voice.service.js';
@@ -43,7 +45,7 @@ export const outboundService = {
       for (const job of jobs.filter((j) => j.status === 'queued')) {
         try {
           await outboundRepo.update(job.id, { status: 'dialing', attempts: job.attempts + 1 });
-          await dialOutbound({ jobId: job.id, residentId: job.residentPmsId, phone: job.phone! });
+          await dialOutbound({ jobId: job.id, residentId: job.residentPmsId, phone: job.phone!, purpose: 'rent' });
         } catch (err) {
           logger.error({ err, jobId: job.id }, 'Outbound dial failed');
           await outboundRepo.update(job.id, { status: 'failed' });
@@ -51,5 +53,40 @@ export const outboundService = {
       }
     }
     return { phoneDialing: phoneConfigured, jobs: await outboundRepo.list() };
+  },
+
+  async callNow(input: { residentId: number; purpose: 'rent' | 'callback'; allowOutsideHours: boolean }, now = new Date()) {
+    if (!phoneConfigured) throw new AppError(503, 'PHONE_NOT_CONFIGURED', 'Phone calling is not set up yet.');
+    const resident = await pmsClient.getResident(input.residentId);
+    if (resident.status !== 'current') throw badRequest(`${resident.firstName} ${resident.lastName} has moved out.`);
+    if ((await outboundRepo.optedOutPhones()).has(resident.phoneE164)) {
+      throw new AppError(409, 'OPTED_OUT', `${resident.firstName} asked not to be called.`);
+    }
+    if (!input.allowOutsideHours && !canCallNow(resident.timezone, now)) {
+      const { hour, minute } = localTime(resident.timezone, now);
+      throw new AppError(409, 'OUTSIDE_CALLING_HOURS', `It's ${hour}:${String(minute).padStart(2, '0')} where ${resident.firstName} lives. Calls are allowed from 8 AM to 9 PM.`);
+    }
+    let jobId: number | null = null;
+    if (input.purpose === 'rent') {
+      const live = await pmsClient.getBalance(resident.id);
+      if (live.balanceCents <= 0) throw conflict(`${resident.firstName} doesn't owe anything right now.`);
+      const attempts = (await outboundRepo.attemptsByResident()).get(resident.id) ?? 0;
+      const job = await outboundRepo.create({
+        residentPmsId: resident.id,
+        residentName: `${resident.firstName} ${resident.lastName}`,
+        phone: resident.phoneE164,
+        balanceCents: live.balanceCents,
+        attempts: attempts + 1,
+        status: 'dialing',
+      });
+      jobId = job.id;
+    }
+    try {
+      const roomName = await dialOutbound({ residentId: resident.id, phone: resident.phoneE164, purpose: input.purpose, jobId });
+      return { roomName, jobId, phone: resident.phoneE164 };
+    } catch (err) {
+      if (jobId) await outboundRepo.update(jobId, { status: 'failed' });
+      throw err;
+    }
   },
 };

@@ -5,6 +5,7 @@ import { AppError } from '../../lib/errors.js';
 
 export type CallMetadata = {
   direction: 'inbound' | 'outbound';
+  purpose?: 'rent' | 'callback';
   mode: 'browser' | 'phone';
   callerPhone?: string | null;
   residentId?: number | null;
@@ -38,16 +39,25 @@ export async function createBrowserCall(user: { id: string; name: string }, meta
   return { serverUrl: env.LIVEKIT_URL!, roomName, token: await at.toJwt() };
 }
 
-export async function dialOutbound(input: { jobId: number; residentId: number; phone: string }) {
-  if (!phoneConfigured) throw new AppError(503, 'PHONE_NOT_CONFIGURED', 'Phone dialing is not configured.');
+export async function dialOutbound(input: { residentId: number; phone: string; purpose: 'rent' | 'callback'; jobId?: number | null }) {
+  if (!phoneConfigured) throw new AppError(503, 'PHONE_NOT_CONFIGURED', 'Phone calling is not set up. See docs/telephony.md.');
   const { host } = requireVoice();
-  const roomName = await createRoomWithAgent({ direction: 'outbound', mode: 'phone', residentId: input.residentId, jobId: input.jobId, phone: input.phone });
+  const roomName = await createRoomWithAgent({
+    direction: 'outbound',
+    purpose: input.purpose,
+    mode: 'phone',
+    residentId: input.residentId,
+    jobId: input.jobId ?? null,
+    phone: input.phone,
+  });
   const sip = new SipClient(host, env.LIVEKIT_API_KEY, env.LIVEKIT_API_SECRET);
   await sip.createSipParticipant(env.LIVEKIT_SIP_OUTBOUND_TRUNK_ID!, input.phone, roomName, {
-    participantIdentity: `resident-${input.residentId}`,
+    participantIdentity: `phone-${input.residentId}-${Date.now()}`,
     participantName: 'Resident',
     fromNumber: env.TWILIO_PHONE_NUMBER,
     ringingTimeout: 30,
+    maxCallDuration: 900,
+    krispEnabled: true,
   });
   return roomName;
 }

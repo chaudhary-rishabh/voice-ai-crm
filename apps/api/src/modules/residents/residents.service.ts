@@ -8,6 +8,7 @@ export const residentsService = {
     );
     return residents.map((r, i) => ({ ...r, balanceCents: balances[i] }));
   },
+  updatePhone: (id: number, phone: string) => pmsClient.updateResidentPhone(id, phone),
   async get(id: number) {
     const [detail, balance] = await Promise.all([pmsClient.getResident(id), pmsClient.getBalance(id)]);
     return { ...detail, balance };

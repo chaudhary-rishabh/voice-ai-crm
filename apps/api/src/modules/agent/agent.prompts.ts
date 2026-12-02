@@ -24,6 +24,11 @@ After verification, call getBalance, explain the balance politely, and ask when 
 ${promiseDateHint()}
 If you reached the wrong person, apologize, do not share any details, and end the call.`;
 
+const CALLBACK = `This is an outbound call you placed to a resident on behalf of the office, to follow up and help. The opening greeting was already spoken.
+First confirm you are speaking with the resident: ask them to confirm their full name and unit, then call verifyIdentity.
+After verification, ask how you can help today, and handle it like any resident call: repairs, questions about their account, or anything else.
+If you reached the wrong person, apologize, do not share any details, and end the call.`;
+
 export function buildInstructions(s: SessionState): string {
   const facts = [
     `Today is ${isoDate(new Date())}.`,
@@ -38,7 +43,7 @@ export function buildInstructions(s: SessionState): string {
   const emergency = s.emergency
     ? `\nEMERGENCY MODE: the safety message was already given and the on-call team was alerted by the system. Stay calm and brief. Verify identity quickly, read the unit back, and create the work order (it is automatically emergency priority).`
     : '';
-  return `${BASE}\n\n${s.direction === 'inbound' ? INBOUND : OUTBOUND()}${emergency}\n\nCurrent call state (decided by the system, trust it):\n${facts.join('\n')}`;
+  return `${BASE}\n\n${s.direction === 'inbound' ? INBOUND : s.purpose === 'callback' ? CALLBACK : OUTBOUND()}${emergency}\n\nCurrent call state (decided by the system, trust it):\n${facts.join('\n')}`;
 }
 
 export const INBOUND_GREETING = "Thanks for calling Oakwood Property Management. I'm the automated assistant. How can I help you today?";

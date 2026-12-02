@@ -38,6 +38,9 @@ export const pmsRepo = {
         .where(eq(residents.id, id))
     )[0],
 
+  updateResidentPhone: async (id: number, phoneE164: string) =>
+    (await db.update(residents).set({ phoneE164 }).where(eq(residents.id, id)).returning({ id: residents.id }))[0],
+
   balance: async (residentId: number, asOf?: Date) =>
     (
       await db

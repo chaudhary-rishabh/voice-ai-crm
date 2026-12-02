@@ -2,6 +2,7 @@ import type { PmsClientOptions } from '../pms-client/pms-client.js';
 
 export type CallDirection = 'inbound' | 'outbound';
 export type CallMode = 'browser' | 'phone' | 'text_eval' | 'text';
+export type CallPurpose = 'rent' | 'callback';
 
 export type CandidateResident = {
   id: number;
@@ -15,6 +16,7 @@ export type CandidateResident = {
 export type SessionState = {
   callId: string;
   direction: CallDirection;
+  purpose: CallPurpose;
   mode: CallMode;
   callerPhone: string | null;
   targetResidentId: number | null;
@@ -44,6 +46,7 @@ export type SessionState = {
 export function createSessionState(init: {
   callId: string;
   direction: CallDirection;
+  purpose?: CallPurpose;
   mode: CallMode;
   callerPhone?: string | null;
   targetResidentId?: number | null;
@@ -52,6 +55,7 @@ export function createSessionState(init: {
   return {
     callId: init.callId,
     direction: init.direction,
+    purpose: init.purpose ?? 'rent',
     mode: init.mode,
     callerPhone: init.callerPhone ?? null,
     targetResidentId: init.targetResidentId ?? null,

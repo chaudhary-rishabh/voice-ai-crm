@@ -1,6 +1,6 @@
 import { api } from '@/lib/axios';
 
-export type VoiceStatus = { voiceConfigured: boolean; phoneConfigured: boolean };
+export type VoiceStatus = { voiceConfigured: boolean; phoneConfigured: boolean; phoneNumber: string | null };
 export type VoiceSession = { serverUrl: string; roomName: string; token: string };
 export type VoiceTokenRequest = { direction: 'inbound' | 'outbound'; residentId?: number | null };
 

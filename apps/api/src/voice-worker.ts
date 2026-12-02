@@ -4,6 +4,7 @@ import * as cartesia from '@livekit/agents-plugin-cartesia';
 import * as deepgram from '@livekit/agents-plugin-deepgram';
 import * as openai from '@livekit/agents-plugin-openai';
 import * as silero from '@livekit/agents-plugin-silero';
+import { type RemoteParticipant, RoomEvent } from '@livekit/rtc-node';
 import { env } from './config/env.js';
 import { logger } from './lib/logger.js';
 import { AgentCore } from './modules/agent/agent.core.js';
@@ -22,6 +23,29 @@ function parseMetadata(...sources: (string | undefined)[]): Partial<CallMetadata
     }
   }
   return {};
+}
+
+function waitForAnswer(ctx: JobContext, participant: RemoteParticipant, timeoutMs = 45_000) {
+  if (participant.attributes['sip.callStatus'] === 'active') return Promise.resolve(true);
+  return new Promise<boolean>((resolve) => {
+    const finish = (answered: boolean) => {
+      clearTimeout(timer);
+      ctx.room.off(RoomEvent.ParticipantAttributesChanged, onChange);
+      ctx.room.off(RoomEvent.ParticipantDisconnected, onLeft);
+      resolve(answered);
+    };
+    const onChange = (_changed: Record<string, string>, p: { identity: string; attributes: Record<string, string> }) => {
+      if (p.identity !== participant.identity) return;
+      if (p.attributes['sip.callStatus'] === 'active') finish(true);
+      if (p.attributes['sip.callStatus'] === 'hangup') finish(false);
+    };
+    const onLeft = (p: { identity: string }) => {
+      if (p.identity === participant.identity) finish(false);
+    };
+    const timer = setTimeout(() => finish(false), timeoutMs);
+    ctx.room.on(RoomEvent.ParticipantAttributesChanged, onChange);
+    ctx.room.on(RoomEvent.ParticipantDisconnected, onLeft);
+  });
 }
 
 class OakwoodAgent extends voice.Agent {
@@ -84,11 +108,18 @@ export default defineAgent({
       callerPhone = participant.attributes['sip.phoneNumber'] ?? null;
       meta = { direction: 'inbound', mode: 'phone', callerPhone };
     } else if (meta.mode === 'phone' && meta.direction === 'outbound') {
-      await ctx.waitForParticipant();
+      const callee = await ctx.waitForParticipant();
+      if (!(await waitForAnswer(ctx, callee))) {
+        logger.info({ room: ctx.room.name, residentId: meta.residentId }, 'Outbound call not answered');
+        if (meta.jobId) await outboundRepo.update(meta.jobId, { status: 'failed', skipReason: 'no_answer' });
+        ctx.shutdown('no answer');
+        return;
+      }
     }
 
     const core = await AgentCore.start({
       direction: meta.direction ?? 'inbound',
+      purpose: meta.purpose ?? 'rent',
       mode: meta.mode ?? 'browser',
       callerPhone,
       targetResidentId: meta.direction === 'outbound' ? meta.residentId ?? null : null,
@@ -126,6 +157,8 @@ export default defineAgent({
     session.on(voice.AgentSessionEventTypes.AgentStateChanged, (ev) => {
       if (core.state.ended && ev.newState === 'listening') setTimeout(() => ctx.shutdown('call ended'), 800);
     });
+
+    session.on(voice.AgentSessionEventTypes.Close, () => ctx.shutdown('session closed'));
 
     ctx.addShutdownCallback(async () => {
       const result = await core.finish();

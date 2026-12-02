@@ -120,7 +120,8 @@ All variables live in `apps/api/.env.example`.
 | `CARTESIA_API_KEY` | Optional. The agent's voice (Sonic 3) on your own Cartesia account. Without it, the same voice runs through LiveKit Inference. |
 | `CARTESIA_VOICE_ID` | Optional voice for the agent. |
 | `DEEPGRAM_API_KEY` | Optional. Speech to text on your own Deepgram account. Without it, Deepgram Nova-3 runs through LiveKit Inference on your LiveKit credits. |
-| `LIVEKIT_SIP_OUTBOUND_TRUNK_ID`, `TWILIO_PHONE_NUMBER` | Optional real phone calls. See [docs/telephony.md](docs/telephony.md). |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `LIVEKIT_SIP_URI` | Optional real phone calls. The setup script uses them to buy a number and wire it to the agent. See [docs/telephony.md](docs/telephony.md). |
+| `LIVEKIT_SIP_OUTBOUND_TRUNK_ID`, `TWILIO_PHONE_NUMBER` | Printed by the telephony setup script. Both must be set for the agent to dial out. |
 | `COOKIE_CROSS_SITE` | Set `true` when web and API run on different sites in production. |
 
 The web app needs only `NEXT_PUBLIC_API_URL`.
@@ -225,7 +226,7 @@ docs/
 - The PMS is simulated. A real integration (AppFolio, Yardi, Buildium) would replace `pms-sim` and keep `pms-client` as the boundary.
 - One organization per deployment; there are no tenants or roles yet.
 - Text conversations from `/api/agent/chat` are held in memory for 30 minutes, so they don't survive an API restart. Voice calls aren't affected.
-- Phone calling needs a SIP trunk and is off unless configured.
+- Phone calling needs a Twilio account and is off until the telephony setup script has run.
 - Spanish isn't handled yet.
 
 ## Next steps

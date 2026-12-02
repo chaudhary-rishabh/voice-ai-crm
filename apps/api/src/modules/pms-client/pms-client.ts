@@ -59,6 +59,7 @@ export function createPmsClient(opts: PmsClientOptions = {}) {
     findResidentsByPhone: (phone: string) => request<PmsResident[]>('GET', `/residents?phone=${encodeURIComponent(phone)}`),
     listResidents: () => request<PmsResident[]>('GET', '/residents'),
     getResident: (id: number) => request<ResidentDetail>('GET', `/residents/${id}`),
+    updateResidentPhone: (id: number, phoneE164: string) => request<ResidentDetail>('PATCH', `/residents/${id}`, { phoneE164 }),
     getBalance: (id: number) => request<Balance>('GET', `/residents/${id}/balance`),
     listOverdue: () => request<OverdueResident[]>('GET', '/residents/overdue'),
     addNote: (id: number, body: string) => request<{ id: number }>('POST', `/residents/${id}/notes`, { body }),
