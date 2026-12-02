@@ -169,7 +169,7 @@ const recordPromiseToPay = defineTool({
 
 const createLead = defineTool({
   name: 'createLead',
-  description: 'Create a leasing lead for a caller who is interested in renting. Ask for their name first.',
+  description: 'Create a leasing lead for a caller who is interested in renting. Ask for their name first. Leave phone empty to use the caller ID. Use this instead of escalate for tour and callback requests.',
   parameters: z.object({ name: z.string().min(1).max(120), phone: z.string().max(30).optional(), interest: z.string().max(300) }),
   async execute(state, args) {
     if (state.leadId) return ok({ leadId: state.leadId, alreadyCreated: true });

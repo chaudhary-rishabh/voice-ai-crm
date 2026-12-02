@@ -28,6 +28,8 @@ export function buildInstructions(s: SessionState): string {
     `Today is ${isoDate(new Date())}.`,
     `identityVerified=${s.identityVerified}${s.identityVerified ? ` (resident ${s.residentName}, unit on file ${s.residentUnit})` : ''}`,
     `phoneOnFile=${s.phoneOnFile}${s.identityVerified && !s.phoneOnFile ? ' (calling from a number not on file: repairs are fine, but never share balances or take payment promises; offer a call back on the number on file)' : ''}`,
+    `callerId=${s.callerPhone ? 'known (use it for callbacks and leads; do not ask for their number, only confirm it is a good number to reach them)' : 'unknown (ask for a callback number if one is needed)'}`,
+    `leadId=${s.leadId ?? 'none'}`,
     `emergency=${s.emergency}${s.emergencyReason ? ` (${s.emergencyReason})` : ''}`,
     `workOrderId=${s.workOrderId ?? 'none'}${s.workOrderPending ? ' (pending, PMS slow)' : ''}`,
     `escalated=${s.escalated}`,
