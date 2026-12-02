@@ -15,6 +15,9 @@ RUN pnpm --filter api build \
 FROM node:22-bookworm-slim AS runtime
 ENV NODE_ENV=production HF_HOME=/app/.cache/huggingface
 WORKDIR /app
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates \
+ && rm -rf /var/lib/apt/lists/*
 COPY --from=build --chown=node:node /out .
 USER node
 RUN DATABASE_URL=postgresql://build:build@localhost:5432/build JWT_ACCESS_SECRET=build-time-placeholder-secret node dist/voice-worker.js download-files
