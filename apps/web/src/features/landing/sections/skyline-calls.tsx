@@ -22,10 +22,10 @@ type Call = {
 
 const SCENE_W = 1440;
 const SCENE_H = 560;
-const RING = 1100;
-const WORK = 2700;
-const DONE = 5800;
-const EXIT = 500;
+const RING = 2400;
+const WORK = 5000;
+const DONE = 8200;
+const EXIT = 900;
 const CHIP_W = 264;
 const START_COUNT = 1284;
 
@@ -107,7 +107,7 @@ export function SkylineCalls({ spots }: { spots: CallSpot[] }) {
     const recentScenes: Scenario[] = [];
     let seq = 0;
 
-    const spawn = (t: number, age: number) => {
+    const spawn = (t: number, age: number): boolean => {
       const scene = el.getBoundingClientRect();
       const box = clip.getBoundingClientRect();
       const left = Math.max(box.left, 0);
@@ -115,7 +115,7 @@ export function SkylineCalls({ spots }: { spots: CallSpot[] }) {
       const sx = scene.width / SCENE_W;
       const sy = scene.height / SCENE_H;
       const max = window.innerWidth >= 1024 ? 3 : window.innerWidth >= 640 ? 2 : 1;
-      if (calls.current.filter((c) => !c.leaving).length >= max) return;
+      if (calls.current.filter((c) => !c.leaving).length >= max) return false;
 
       const half = CHIP_W / 2 + 12;
       const place = (spot: CallSpot) => {
@@ -129,7 +129,7 @@ export function SkylineCalls({ spots }: { spots: CallSpot[] }) {
         if (recentSpots.includes(spot.unit + spot.place)) return false;
         return calls.current.every((c) => Math.abs(c.cx - cx) > CHIP_W + 18 || Math.abs((c.spot.y - spot.y) * sy) > 130);
       });
-      if (!open.length) return;
+      if (!open.length) return false;
 
       const spot = pickOne(open);
       const { dx, cx } = place(spot);
@@ -152,6 +152,7 @@ export function SkylineCalls({ spots }: { spots: CallSpot[] }) {
         hover: false,
         leaving: 0,
       });
+      return true;
     };
 
     if (reduce) {
@@ -167,7 +168,10 @@ export function SkylineCalls({ spots }: { spots: CallSpot[] }) {
     });
     io.observe(el);
 
-    let next = performance.now() + 1500;
+    const start = performance.now();
+    spawn(start, RING + 700);
+    spawn(start, 500);
+    let next = start + 2600;
     const timer = window.setInterval(() => {
       const t = performance.now();
       calls.current = calls.current.filter((c) => !c.leaving || t - c.leaving < EXIT);
@@ -180,8 +184,7 @@ export function SkylineCalls({ spots }: { spots: CallSpot[] }) {
         if (!c.leaving && !c.hover && age >= DONE) c.leaving = t;
       }
       if (visible && !document.hidden && t >= next) {
-        spawn(t, 0);
-        next = t + 1000 + Math.random() * 1000;
+        next = spawn(t, 0) ? t + 2200 + Math.random() * 1000 : t + 400;
       }
       setTick(t);
     }, 120);
@@ -200,7 +203,7 @@ export function SkylineCalls({ spots }: { spots: CallSpot[] }) {
   const release = (c: Call) => {
     c.hover = false;
     const t = performance.now();
-    if (t - c.born > DONE - 1600) c.born = t - (DONE - 1600);
+    if (t - c.born > DONE - 2200) c.born = t - (DONE - 2200);
   };
 
   return (
@@ -217,8 +220,11 @@ export function SkylineCalls({ spots }: { spots: CallSpot[] }) {
             className={`skyline-call is-${phase}${c.leaving ? ' is-out' : ''}`}
             style={{ left: `${(c.spot.x / SCENE_W) * 100}%`, top: `${(c.spot.y / SCENE_H) * 100}%` } as CSSProperties}
           >
-            <span className="skyline-ring" />
-            <span className="skyline-ring r2" />
+            <span className="skyline-rings">
+              <i />
+              <i />
+              <i />
+            </span>
             <span className="skyline-win" />
             <div
               className="skyline-chip"

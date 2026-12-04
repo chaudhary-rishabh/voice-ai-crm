@@ -6,13 +6,13 @@
 @keyframes birds-fly{from{transform:translate(-90px,198px)}to{transform:translate(1530px,132px)}}
 @keyframes wing{from{transform:scaleY(1)}to{transform:scaleY(.25)}}
 @keyframes beacon{0%,70%,100%{opacity:1}80%{opacity:.15}}
-@keyframes ripple{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(2.3)}}
-@keyframes chip-in{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
-@keyframes win-on{from{opacity:0}to{opacity:1}}
-@keyframes win-blink{0%,100%{opacity:1}50%{opacity:.3}}
-@keyframes ring-shake{0%,100%{rotate:0deg}20%{rotate:-14deg}40%{rotate:12deg}60%{rotate:-8deg}80%{rotate:6deg}}
+@keyframes ripple{0%{opacity:0;transform:scale(.45)}18%{opacity:.85}100%{opacity:0;transform:scale(2.4)}}
+@keyframes chip-in{from{opacity:0;translate:0 14px;filter:blur(3px)}to{opacity:1;translate:0 0;filter:blur(0)}}
+@keyframes win-on{from{opacity:0;scale:.5}to{opacity:1;scale:1}}
+@keyframes halo{0%,100%{opacity:.55;scale:.8}50%{opacity:1;scale:1.25}}
+@keyframes ring-shake{0%,36%,100%{rotate:0deg}6%{rotate:-11deg}12%{rotate:9deg}18%{rotate:-7deg}24%{rotate:5deg}30%{rotate:-2deg}}
 @keyframes dot-bounce{0%,60%,100%{opacity:.45;translate:0 0}30%{opacity:1;translate:0 -3px}}
-@keyframes sub-in{from{opacity:0;translate:0 4px}to{opacity:1;translate:0 0}}
+@keyframes sub-in{from{opacity:0;translate:0 5px;filter:blur(2px)}to{opacity:1;translate:0 0;filter:blur(0)}}
 @keyframes line-in{from{scale:1 0}to{scale:1 1}}
 @keyframes work-bar{from{scale:0 1}to{scale:1 1}}
 @keyframes count-in{from{opacity:.2;translate:0 6px}to{opacity:1;translate:0 0}}
@@ -56,28 +56,34 @@
 .skyline-beacon{fill:#FF6A1A;animation:beacon 2.6s infinite}
 
 .skyline-calls{position:absolute;inset:0;z-index:2;container-type:size;pointer-events:none}
-.skyline-call{position:absolute;width:0;height:0;transition:opacity .5s var(--ease)}
-.skyline-call.is-out{opacity:0}
-.skyline-win{position:absolute;top:0;left:0;width:calc(100cqw * 12 / 1440);height:calc(100cqh * 16 / 560);border-radius:1.5px;background:#FF7A1F;box-shadow:0 0 10px 1px rgba(255,122,31,.9);translate:-50% -50%;animation:win-on .35s ease both}
-.is-ring .skyline-win{animation:win-blink .5s ease-in-out infinite}
-.skyline-ring{position:absolute;top:0;left:0;width:calc(100cqw * 34 / 1440);aspect-ratio:1;border:1.5px solid #FF8A3D;border-radius:50%;translate:-50% -50%;animation:ripple 2.4s ease-out infinite;transition:border-color .4s,border-width .4s}
-.skyline-ring.r2{animation-delay:1.2s}
-.is-ring .skyline-ring{border-color:#FF6A1A;animation-duration:1.1s}
-.is-ring .skyline-ring.r2{animation-delay:.55s}
+.skyline-call{position:absolute;width:0;height:0;transition:opacity .9s var(--ease),filter .9s var(--ease)}
+.skyline-call.is-out{opacity:0;filter:blur(2px)}
+.skyline-win{position:absolute;top:0;left:0;width:calc(100cqw * 12 / 1440);height:calc(100cqh * 16 / 560);border-radius:1.5px;background:#FF8A3D;box-shadow:0 0 12px 2px rgba(255,122,31,.85);translate:-50% -50%;transition:background-color 1.2s ease,box-shadow 1.2s ease;animation:win-on 1s var(--ease) both}
+.skyline-win::before{content:"";position:absolute;inset:-90% -110%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,138,61,.75),rgba(255,138,61,0));opacity:0;transition:opacity 1.2s ease;animation:halo 1.8s ease-in-out infinite}
+.is-ring .skyline-win::before{opacity:1}
+.is-work .skyline-win{background:#FF7A1F}
+.is-work .skyline-win::before{opacity:.45}
+.is-done .skyline-win{background:#FFC994;box-shadow:0 0 8px 1px rgba(255,190,130,.7)}
+.skyline-rings{position:absolute;top:0;left:0;transition:opacity 1.2s ease}
+.skyline-rings i{position:absolute;top:0;left:0;width:calc(100cqw * 34 / 1440);aspect-ratio:1;border:1.5px solid #FF8A3D;border-radius:50%;opacity:0;translate:-50% -50%;animation:ripple 2.7s cubic-bezier(.2,.6,.35,1) infinite;transition:border-color .5s ease,border-width .5s ease}
+.skyline-rings i:nth-child(2){animation-delay:.9s}
+.skyline-rings i:nth-child(3){animation-delay:1.8s}
+.is-work .skyline-rings{opacity:.5}
+.is-done .skyline-rings{opacity:0}
 
 .skyline-chip{position:absolute;bottom:46px;left:0;translate:calc(-50% + var(--dx,0px)) 0;pointer-events:auto}
-.skyline-chip::after{content:"";position:absolute;top:100%;left:calc(50% - var(--dx,0px));width:1.5px;height:38px;background:linear-gradient(180deg,#FF8A3D,rgba(255,138,61,.15));translate:-50% 0;transform-origin:top;animation:line-in .5s var(--ease) both;transition:width .4s var(--ease),background .4s var(--ease)}
-.skyline-chip-card{position:relative;width:264px;padding:9px 14px 9px 9px;overflow:hidden;border-radius:14px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(255,106,26,.14),0 14px 30px -16px rgba(120,45,5,.38);transform-origin:50% 100%;cursor:default;transition:scale .5s var(--ease),box-shadow .5s var(--ease);animation:chip-in .55s var(--ease) both}
-.skyline-chip-card::after{content:"";position:absolute;bottom:0;left:0;width:100%;height:2px;background:var(--o-grad);transform-origin:left;scale:0 1;opacity:0;transition:opacity .4s ease}
-.is-work .skyline-chip-card::after{opacity:1;animation:work-bar 1.6s linear both}
+.skyline-chip::after{content:"";position:absolute;top:100%;left:calc(50% - var(--dx,0px));width:1.5px;height:38px;background:linear-gradient(180deg,#FF8A3D,rgba(255,138,61,.15));translate:-50% 0;transform-origin:top;animation:line-in .8s var(--ease) both;transition:width .4s var(--ease),background .4s var(--ease)}
+.skyline-chip-card{position:relative;width:264px;padding:9px 14px 9px 9px;overflow:hidden;border-radius:14px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(255,106,26,.14),0 14px 30px -16px rgba(120,45,5,.38);transform-origin:50% 100%;cursor:default;transition:scale .6s var(--ease),box-shadow .6s var(--ease);animation:chip-in .9s var(--ease) .15s both}
+.skyline-chip-card::after{content:"";position:absolute;bottom:0;left:0;width:100%;height:2px;background:var(--o-grad);transform-origin:left;scale:0 1;opacity:0;transition:opacity .6s ease}
+.is-work .skyline-chip-card::after{opacity:1;animation:work-bar 2.6s cubic-bezier(.35,.1,.25,1) both}
 .is-done .skyline-chip-card::after{scale:1 1}
 .skyline-chip-main{display:flex;align-items:center;gap:10px}
 .skyline-chip-ic{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--noise-strong),var(--o-grad);color:#2A1205;transition:rotate .5s var(--ease)}
-.skyline-chip-ic .ic{width:16px;height:16px;animation:sub-in .3s ease both}
-.is-ring .skyline-chip-ic .ic{animation:ring-shake .55s ease-in-out infinite}
+.skyline-chip-ic .ic{width:16px;height:16px;animation:sub-in .6s ease both}
+.is-ring .skyline-chip-ic .ic{animation:sub-in .6s ease both,ring-shake 1.5s ease-in-out .3s infinite}
 .skyline-chip-t{display:grid;gap:1px;min-width:0;text-align:left}
-.skyline-chip-t b{overflow:hidden;font-size:13.5px;font-weight:600;color:#1E120A;white-space:nowrap;text-overflow:ellipsis;animation:sub-in .35s ease both}
-.skyline-chip-s{display:flex;align-items:center;gap:5px;min-width:0;font-size:12.5px;color:var(--dust);white-space:nowrap;animation:sub-in .35s ease both}
+.skyline-chip-t b{overflow:hidden;font-size:13.5px;font-weight:600;color:#1E120A;white-space:nowrap;text-overflow:ellipsis;animation:sub-in .6s ease both}
+.skyline-chip-s{display:flex;align-items:center;gap:5px;min-width:0;font-size:12.5px;color:var(--dust);white-space:nowrap;animation:sub-in .6s ease .08s both}
 .is-done .skyline-chip-s{color:#5A4536}
 .skyline-chip-s .ic{flex:none;width:13px;height:13px;stroke-width:2.2;color:var(--o-600)}
 .skyline-chip-txt{overflow:hidden;text-overflow:ellipsis}
@@ -92,7 +98,7 @@
 .skyline-chip-time .mono{flex:none;color:var(--o-700)}
 
 .skyline-call:has(.skyline-chip:hover){z-index:4}
-.skyline-call:has(.skyline-chip:hover) .skyline-ring{border-color:#FF6A1A;border-width:2.5px}
+.skyline-call:has(.skyline-chip:hover) .skyline-rings i{border-color:#FF6A1A;border-width:2.5px}
 .skyline-chip:hover::after{width:2px;background:linear-gradient(180deg,#FF6A1A,rgba(255,106,26,.35))}
 .skyline-chip:hover .skyline-chip-card{scale:1.04;box-shadow:0 0 0 1px rgba(255,106,26,.3),0 22px 44px -18px rgba(150,55,5,.45)}
 .skyline-chip:hover .skyline-chip-ic{rotate:-12deg}
