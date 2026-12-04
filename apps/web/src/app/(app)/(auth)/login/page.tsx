@@ -8,7 +8,7 @@ export default function LoginPage() {
   return (
     <>
       <h1 className="font-display text-[28px] leading-tight tracking-tight">Welcome back</h1>
-      <p className="mt-1 mb-6 text-sm text-muted">The demo account is filled in for you.</p>
+      <p className="mt-1 mb-6 text-sm text-muted">Sign in to your Daysaver workspace.</p>
       <Suspense>
         <AuthForm mode="login" />
       </Suspense>
