@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { CallCounter, SkylineCalls, type CallSpot } from './skyline-calls';
 import { SkylineScene } from './skyline-scene';
 
 const W = 1440;
@@ -31,38 +32,19 @@ const FRONT: Building[] = [
 
 const WIN = { w: 12, h: 16, gx: 10, gy: 14, px: 16, pt: 24, pb: 20 };
 
-const CALLS = [
-  {
-    b: 2,
-    r: 4,
-    c: 2,
-    side: 'l',
-    unit: '1A, lease renewal',
-    done: 'Tour booked for Thu, 10 AM',
-    quote: 'Can I renew for another year and see the two-bed?',
-    time: '11:12 PM',
-  },
-  {
-    b: 6,
-    r: 1,
-    c: 2,
-    side: 'm',
-    unit: '3B, leak under the sink',
-    done: 'Plumber on the way, 3:30 AM',
-    quote: 'Water is coming out under my kitchen sink.',
-    time: '2:47 AM',
-  },
-  {
-    b: 8,
-    r: 3,
-    c: 4,
-    side: 'r',
-    unit: '5C, rent question',
-    done: 'Balance sent by text',
-    quote: 'How much do I still owe for this month?',
-    time: '5:58 AM',
-  },
-] as const;
+const PLACES = [
+  'Oakwood Terrace',
+  'Alder Street Apartments',
+  'Maple Court',
+  'Riverside Lofts',
+  'Cedar Point',
+  'The Linden',
+  'Harbor View',
+  'Elm Row Flats',
+  'Willow Park',
+  'Northgate',
+  'Pine Hollow',
+];
 
 const CLOUDS = [
   { x: 250, y: 176, s: 1 },
@@ -82,6 +64,20 @@ function grid(b: Building) {
   const y0 = H - b.h + WIN.pt;
   return { cols, rows, x0, y0 };
 }
+
+const SPOTS: CallSpot[] = FRONT.flatMap((b, bi) => {
+  const g = grid(b);
+  return Array.from({ length: g.rows * g.cols }, (_, k) => {
+    const r = Math.floor(k / g.cols);
+    const c = k % g.cols;
+    return {
+      x: g.x0 + c * (WIN.w + WIN.gx) + WIN.w / 2,
+      y: g.y0 + r * (WIN.h + WIN.gy) + WIN.h / 2,
+      unit: `Unit ${g.rows - r}${'ABCDEFGH'[c]}`,
+      place: PLACES[bi]!,
+    };
+  }).filter((spot) => spot.y >= 270 && spot.y <= 420);
+});
 
 function Roof({ b }: { b: Building }) {
   const top = H - b.h;
@@ -120,19 +116,14 @@ function Cloud({ x, y, s }: { x: number; y: number; s: number }) {
 }
 
 export function HeroSkyline() {
-  const calls = CALLS.map((call) => {
-    const g = grid(FRONT[call.b]!);
-    const x = g.x0 + call.c * (WIN.w + WIN.gx) + WIN.w / 2;
-    const y = g.y0 + call.r * (WIN.h + WIN.gy) + WIN.h / 2;
-    return { ...call, x, y };
-  });
-
   return (
     <>
       <div className="wrap hero-copy">
         <p className="hero-note">
           <i aria-hidden="true" />
-          Overnight, your agent handled 3 calls
+          <span>
+            <CallCounter /> calls answered tonight. Not one missed.
+          </span>
         </p>
         <h1 id="hero-h" className="display split hero-title">
           Give your team back the day.
@@ -218,7 +209,6 @@ export function HeroSkyline() {
             <g className="skyline-front">
               {FRONT.map((b, bi) => {
                 const g = grid(b);
-                const call = calls.find((c) => c.b === bi);
                 return (
                   <g key={bi} className="skyline-b">
                     <g fill="url(#sk-front)">
@@ -229,7 +219,6 @@ export function HeroSkyline() {
                     {Array.from({ length: g.rows * g.cols }, (_, k) => {
                       const r = Math.floor(k / g.cols);
                       const c = k % g.cols;
-                      if (call && call.r === r && call.c === c) return null;
                       const seed = rand(bi * 131 + r * 17 + c * 7);
                       const lit = seed < 0.17;
                       const flick = !lit && seed < 0.19;
@@ -252,58 +241,13 @@ export function HeroSkyline() {
                         />
                       );
                     })}
-                    {call && (
-                      <g className={`skyline-call call-${call.side}`}>
-                        <circle cx={call.x} cy={call.y} r="16" className="skyline-ripple" />
-                        <circle cx={call.x} cy={call.y} r="16" className="skyline-ripple r2" />
-                        <rect x={call.x - WIN.w / 2} y={call.y - WIN.h / 2} width={WIN.w} height={WIN.h} rx="1.5" className="skyline-callwin" />
-                      </g>
-                    )}
                   </g>
                 );
               })}
             </g>
           </svg>
 
-          {calls.map((c) => (
-            <div
-              key={c.side}
-              className={`skyline-chip skyline-chip-${c.side}`}
-              style={{ left: `${(c.x / W) * 100}%`, top: `${(c.y / H) * 100}%` } as CSSProperties}
-              tabIndex={0}
-              aria-label={`${c.time} call from ${c.unit}: ${c.done}`}
-            >
-              <div className="skyline-chip-bob">
-                <div className="skyline-chip-card">
-                  <div className="skyline-chip-main">
-                    <span className="skyline-chip-ic" aria-hidden="true">
-                      <svg className="ic">
-                        <use href="#i-phone" />
-                      </svg>
-                    </span>
-                    <span className="skyline-chip-t">
-                      <b>{c.unit}</b>
-                      <span>
-                        <svg className="ic" aria-hidden="true">
-                          <use href="#i-check" />
-                        </svg>
-                        {c.done}
-                      </span>
-                    </span>
-                  </div>
-                  <div className="skyline-chip-more" aria-hidden="true">
-                    <div>
-                      <p className="skyline-chip-q">&ldquo;{c.quote}&rdquo;</p>
-                      <p className="skyline-chip-time">
-                        <span className="mono">{c.time}</span>
-                        Answered in under a second
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))}
+          <SkylineCalls spots={SPOTS} />
         </SkylineScene>
       </div>
     </>
