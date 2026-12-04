@@ -117,7 +117,7 @@ function Cloud({ x, y, s }: { x: number; y: number; s: number }) {
 
 export function HeroSkyline() {
   return (
-    <>
+    <div className="hero-top">
       <div className="wrap hero-copy">
         <p className="hero-note">
           <i aria-hidden="true" />
@@ -250,6 +250,6 @@ export function HeroSkyline() {
           <SkylineCalls spots={SPOTS} />
         </SkylineScene>
       </div>
-    </>
+    </div>
   );
 }
