@@ -115,6 +115,7 @@ export function SkylineCalls({ spots }: { spots: CallSpot[] }) {
       const sx = scene.width / SCENE_W;
       const sy = scene.height / SCENE_H;
       const max = window.innerWidth >= 1024 ? 3 : window.innerWidth >= 640 ? 2 : 1;
+      const lowest = window.innerWidth <= 720 ? 330 : 0;
       if (calls.current.filter((c) => !c.leaving).length >= max) return false;
 
       const half = CHIP_W / 2 + 12;
@@ -125,7 +126,7 @@ export function SkylineCalls({ spots }: { spots: CallSpot[] }) {
       };
       const open = spots.filter((spot) => {
         const { px, cx } = place(spot);
-        if (px < left + 28 || px > right - 28) return false;
+        if (px < left + 28 || px > right - 28 || spot.y < lowest) return false;
         if (recentSpots.includes(spot.unit + spot.place)) return false;
         return calls.current.every((c) => Math.abs(c.cx - cx) > CHIP_W + 18 || Math.abs((c.spot.y - spot.y) * sy) > 130);
       });
