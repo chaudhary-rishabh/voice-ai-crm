@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { FieldError, Input, Label } from '@/components/ui/input';
 import { errorMessage } from '@/lib/axios';
 import { useLogin, useSignup } from '../hooks';
+import { AUTH_PLACEHOLDERS } from '../placeholders';
 import { loginSchema, signupSchema, type SignupInput } from '../schemas';
 
 export function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
@@ -18,7 +19,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
   const mutation = mode === 'login' ? login : signup;
   const form = useForm<SignupInput>({
     resolver: zodResolver(mode === 'login' ? (loginSchema as unknown as typeof signupSchema) : signupSchema),
-    defaultValues: mode === 'login' ? { name: '', email: 'demo@oakwood.dev', password: 'demo-password' } : { name: '', email: '', password: '' },
+    defaultValues: { name: '', email: '', password: '' },
   });
   const { errors } = form.formState;
 
@@ -33,18 +34,25 @@ export function AuthForm({ mode }: { mode: 'login' | 'signup' }) {
       {mode === 'signup' ? (
         <div className="space-y-1.5">
           <Label htmlFor="name">Name</Label>
-          <Input id="name" autoComplete="name" aria-invalid={!!errors.name} {...form.register('name')} />
+          <Input id="name" autoComplete="name" placeholder={AUTH_PLACEHOLDERS.name} aria-invalid={!!errors.name} {...form.register('name')} />
           <FieldError message={errors.name?.message} />
         </div>
       ) : null}
       <div className="space-y-1.5">
         <Label htmlFor="email">Work email</Label>
-        <Input id="email" type="email" autoComplete="email" aria-invalid={!!errors.email} {...form.register('email')} />
+        <Input id="email" type="email" autoComplete="email" placeholder={AUTH_PLACEHOLDERS.email} aria-invalid={!!errors.email} {...form.register('email')} />
         <FieldError message={errors.email?.message} />
       </div>
       <div className="space-y-1.5">
         <Label htmlFor="password">Password</Label>
-        <Input id="password" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} aria-invalid={!!errors.password} {...form.register('password')} />
+        <Input
+          id="password"
+          type="password"
+          autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+          placeholder={AUTH_PLACEHOLDERS.password[mode]}
+          aria-invalid={!!errors.password}
+          {...form.register('password')}
+        />
         <FieldError message={errors.password?.message} />
       </div>
       {mutation.isError ? (

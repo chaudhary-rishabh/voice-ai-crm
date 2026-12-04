@@ -83,7 +83,7 @@ pnpm dev:web
 pnpm dev:worker
 ```
 
-Open http://localhost:3000, click **Sign in**, and use the demo account `demo@oakwood.dev` / `demo-password` (it is filled in for you).
+Open http://localhost:3000, click **Sign in**, and use the demo account `demo@oakwood.dev` / `demo-password`. Or create your own account.
 
 ### Talk to the agent
 
