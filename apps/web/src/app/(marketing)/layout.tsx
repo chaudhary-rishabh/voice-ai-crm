@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Providers } from '@/components/providers';
 import '@/lib/fonts';
 import '@/features/landing/landing.css';
+import '@/features/landing/hero.css';
 
 export const metadata: Metadata = {
   title: 'Daysaver: give your team back the day',

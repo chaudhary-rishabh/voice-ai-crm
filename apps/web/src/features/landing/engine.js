@@ -309,20 +309,6 @@ const Orb = {
   feed(ch) { Orb.target = Math.max(Orb.target * 0.6, charAmp(ch)); },
   init() {
     this.list.push(makeOrbRenderer($('#orb'), { R: 0.25, grain: true }));
-    const bg = $('#hero-orb');
-    if (bg) {
-      const r = makeOrbRenderer(bg, { R: 0.24, bg: true, maxPx: 760 });
-      this.list.push(r);
-      if (FINE && !RM) {
-        const hero = $('.hero');
-        hero.addEventListener('pointermove', e => {
-          const b = bg.getBoundingClientRect();
-          r.st.tlx = clamp((e.clientX - (b.left + b.width / 2)) / (b.width / 2), -1, 1);
-          r.st.tly = clamp((e.clientY - (b.top + b.height / 2)) / (b.height / 2), -1, 1);
-        });
-        hero.addEventListener('pointerleave', () => { r.st.tlx = r.st.tly = 0; });
-      }
-    }
     this.resize();
   },
   resize() { this.list.forEach(r => r.resize()); },
